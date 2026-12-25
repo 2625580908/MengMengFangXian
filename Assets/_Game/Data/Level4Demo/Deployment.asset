@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f826f02d4469042da93c6dc18016078c, type: 3}
+  m_Name: Deployment
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.LevelDeployment
+  id: level4.demo.deployment
+  displayName: "\u68EE\u6797\u6C34\u5EAD \xB7 \u56FA\u5B9A\u4F19\u4F34\u4E0E\u673A\u5173"
+  description: "Level4\u53C2\u8D5B\u6F14\u793A\u72EC\u7ACB\u914D\u7F6E\uFF1B\u57FA\u7840\u53C2\u6570\u6765\u81EA\u6218\u6597\u8BF4\u660E40\u7248\uFF0C\u6CE2\u6B21\u4E0E\u751F\u547D\u4E3A\u672C\u56FE\u8C03\u8BD5\u503C\u3002"
+  towers:
+  - slotId: slot.exit
+    displayName: "\u7535\u8033\u5154"
+    tower:
+      definition: {fileID: 11400000, guid: 3467f26b633e74f0eb3a128f984b6c64, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  - slotId: slot.middle
+    displayName: "\u9CC4\u9C7C"
+    tower:
+      definition: {fileID: 11400000, guid: 4e2dc370ffd914f7885ef0ccbd6cce40, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  - slotId: slot.octopus
+    displayName: "\u7AE0\u9C7C"
+    tower:
+      definition: {fileID: 11400000, guid: 507fe53e6631d4133beb7b932b0ba801, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  - slotId: slot.chicken
+    displayName: "\u5C0F\u9E21"
+    tower:
+      definition: {fileID: 11400000, guid: 80906646489fd4fe8adeb2b98309046a, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  - slotId: slot.penguins
+    displayName: "\u53CC\u4F01\u9E45"
+    tower:
+      definition: {fileID: 11400000, guid: f8e7bf1bbbdba4e23972f5660d236f29, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  mechanisms:
+  - instanceId: mech.lower_slide
+    displayName: "\u4E0B\u5C42\u5E73\u79FB\u673A\u5173"
+    definition: {fileID: 11400000, guid: e935b284e3d2f48bfb9b00cb26df8e94, type: 2}
+  - instanceId: mech.middle_slide
+    displayName: "\u4E2D\u5C42\u5E73\u79FB\u673A\u5173"
+    definition: {fileID: 11400000, guid: e935b284e3d2f48bfb9b00cb26df8e94, type: 2}
+  - instanceId: mech.upper_rotor
+    displayName: "\u4E0A\u5C42\u65CB\u8F6C\u673A\u5173"
+    definition: {fileID: 11400000, guid: a4dc201ac64914ba0ac106017a3622ea, type: 2}

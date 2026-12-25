@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1102cdfd9c10c46ecb004a5dd62a399a, type: 3}
+  m_Name: Crocodile
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.DirectTowerDefinition
+  id: level4.demo.crocodile
+  displayName: "\u9CC4\u9C7C"
+  description: "Level4\u53C2\u8D5B\u6F14\u793A\u72EC\u7ACB\u914D\u7F6E\uFF1B\u57FA\u7840\u53C2\u6570\u6765\u81EA\u6218\u6597\u8BF4\u660E40\u7248\uFF0C\u6CE2\u6B21\u4E0E\u751F\u547D\u4E3A\u672C\u56FE\u8C03\u8BD5\u503C\u3002"
+  element: 1
+  special: 1
+  range: 3.5
+  verticalRange: 1.5
+  levels:
+  - node:
+      id: level_1
+      displayName: Lv1
+      parentId: 
+      cost: 0
+    damage: 48
+    cooldown: 1.5
+  - node:
+      id: level_2
+      displayName: Lv2
+      parentId: level_1
+      cost: 100
+    damage: 64
+    cooldown: 1.5
+  - node:
+      id: level_3
+      displayName: Lv3
+      parentId: level_2
+      cost: 150
+    damage: 84
+    cooldown: 1.5

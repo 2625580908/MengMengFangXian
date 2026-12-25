@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81f0127906c3840dfb27e0ec726e01ad, type: 3}
+  m_Name: "Level4_\u68EE\u6797\u6C34\u5EAD\u6D4B\u8BD5\u5173"
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.LevelDefinition
+  id: sandbox.level4
+  displayName: "\u68EE\u6797\u6C34\u5EAD \xB7 Level_4 \u6D4B\u8BD5\u5173"
+  description: "\u4ECE Level_4 \u5F53\u524D\u6709\u6548\u914D\u7F6E\u8FC1\u79FB\uFF1B\u4E2D\u6587\u540D\u79F0\u53EF\u6539\uFF0C\u7A33\u5B9A ID \u7528\u4E8E\u5173\u8054\u3002"
+  schemaVersion: 1
+  rules: {fileID: 11400000, guid: 48746115253b144f6b2d104f030a6d3f, type: 2}
+  startMoney: 120
+  startLives: 20
+  enemySpeedScale: 1
+  waves: {fileID: 11400000, guid: 91c167bbb2e8f46d1b0b0de3a07a9a02, type: 2}
+  deployment: {fileID: 11400000, guid: 5900cfede4bd34082b79b186abf3bc84, type: 2}
+  presentation: {fileID: 11400000, guid: 03b961f7356a841e2a93cad2576cc197, type: 2}

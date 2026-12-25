@@ -1,0 +1,38 @@
+{
+  "baseline_date": "2026-12-04",
+  "device": "Rokid AR Studio / Station Pro + Max Pro",
+  "firmware": "3.30.003-20250120-800201",
+  "openxr_runtime": "3.0.2",
+  "rokid_unity_sdk": "3.0.3",
+  "editor_play": {
+    "passed": true,
+    "errors": 0,
+    "outcome": "Won",
+    "start_lives": 20,
+    "end_lives": 20,
+    "waves": 8,
+    "kills": 67,
+    "escapes": 0,
+    "simulated_seconds": 302.45001220703125,
+    "upgrade_spend": 350,
+    "scope": "Actual Editor Play, active routing with self-earned original-UI upgrades: Croc2 -> Rabbit2 -> Croc3 -> Penguins2; Preparing only after wave1, max450 spend, no added money or level edits. This is normal-play feasibility, NOT an equal-investment policy comparison or headset acceptance."
+  },
+  "build": {
+    "sdk": "3.0.3",
+    "native_matches_official": true,
+    "pico_native_leaks": false,
+    "apk_sha256": "01f294aebd45a97ae0653ee7904abc4e8ba43670dccb961bc74c03cb843fd479",
+    "bytes": 108090283,
+    "build_errors": 0,
+    "build_warnings": 84
+  },
+  "device_evidence": {
+    "cold_start_and_sustained_foreground": true,
+    "tracked_head_ready": true,
+    "xr_hand_subsystems_running": 1,
+    "menu_visible_in_both_eyes": true,
+    "user_confirmed_compatible_probe_usable": true,
+    "full_hand_mechanism_test_matrix": "not separately verified",
+    "easy_balance_human_difficulty": "awaiting user retest"
+  }
+}

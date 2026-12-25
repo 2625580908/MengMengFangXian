@@ -1,0 +1,7 @@
+{
+  "name": "CuteDefense.LevelProduction.Editor",
+  "rootNamespace": "CuteDefense.Production.Editor",
+  "references": ["CuteDefense.LevelProduction", "CuteDefense.LevelProduction.Presentation", "Unity.InputSystem"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

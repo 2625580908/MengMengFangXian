@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f826f02d4469042da93c6dc18016078c, type: 3}
+  m_Name: Deployment_2
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.LevelDeployment
+  id: chapter1.deployment.2
+  displayName: "1-2\u56FA\u5B9A\u90E8\u7F72"
+  description: "\u7B2C\u4E00\u7AE0\u5019\u9009\u767D\u76D2\uFF1B\u4E3B2191/\u6218\u659740/\u654C\u4EBA14/\u5173\u536174\u3002\u65B0M1\u51E0\u4F55\u9700\u8FD0\u884C\u91CD\u7B97\uFF0C\u5386\u53F2\u6A21\u62DF\u4E0D\u662F\u672C\u573A\u666F\u9A8C\u6536\u3002"
+  towers:
+  - slotId: A.octopus
+    displayName: "A\u8DEF\u7AE0\u9C7C"
+    tower:
+      definition: {fileID: 11400000, guid: 99a2fffeef0d74011adf08b59d35f678, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  - slotId: B.crocodile
+    displayName: "B\u8DEF\u9CC4\u9C7C"
+    tower:
+      definition: {fileID: 11400000, guid: 827e7c9f1c9a14861853145f20854baf, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  mechanisms:
+  - instanceId: m1
+    displayName: "M1\u7AEF\u70B9\u65CB\u8F6C\u6865"
+    definition: {fileID: 11400000, guid: 40921b775da68480ca4b68521ca0479c, type: 2}

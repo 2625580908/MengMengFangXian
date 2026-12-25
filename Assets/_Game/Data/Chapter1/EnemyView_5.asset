@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc8855a05a82548b2b384f94ea0e8192, type: 3}
+  m_Name: EnemyView_5
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.UnitVisualProfile
+  id: chapter1.visual.enemy.5
+  displayName: "\u98CE\u51A0\u5DE8\u517D\u590D\u7528\u6A21\u578B\u767D\u76D2"
+  description: "\u7B2C\u4E00\u7AE0\u5019\u9009\u767D\u76D2\uFF1B\u4E3B2191/\u6218\u659740/\u654C\u4EBA14/\u5173\u536174\u3002\u65B0M1\u51E0\u4F55\u9700\u8FD0\u884C\u91CD\u7B97\uFF0C\u5386\u53F2\u6A21\u62DF\u4E0D\u662F\u672C\u573A\u666F\u9A8C\u6536\u3002"
+  prefab: {fileID: 697824804513527607, guid: 18cef6e4d7edd4cf69322790705da402, type: 3}
+  icon: {fileID: 3585264, guid: ec3edcdb98095b8499bffb6986c4dbe7, type: 3}

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81f0127906c3840dfb27e0ec726e01ad, type: 3}
+  m_Name: Level_2
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.LevelDefinition
+  id: chapter1.rebuilt.level.2
+  displayName: "1-2 \xB7 \u68EE\u6797\u9057\u8FF9"
+  description: "\u539FLevel4\u6C34\u5EAD\u6D3E\u751F\uFF1B\u4EC5\u5C40\u90E8\u6559\u5B66/\u673A\u5173/\u653B\u51FB\u9002\u914D\u3002\u6570\u503C\u5F15\u7528\u65E2\u6709\u7B2C\u4E00\u7AE0\u6D4B\u8BD5\u8D77\u70B9\uFF0C\u5F85\u5B9E\u9645\u8FD0\u884C\u9A8C\u6536\u3002"
+  schemaVersion: 1
+  rules: {fileID: 11400000, guid: 51d9deae1c8ae436ab0690baeea0ad96, type: 2}
+  startMoney: 120
+  startLives: 8
+  enemySpeedScale: 1
+  waves: {fileID: 11400000, guid: 9dea3bbc4d28e4a10adeb9ebe3c3336c, type: 2}
+  deployment: {fileID: 11400000, guid: 07e1a65342a09466c8e718092e2e0d3b, type: 2}
+  presentation: {fileID: 11400000, guid: 03b961f7356a841e2a93cad2576cc197, type: 2}

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81f0127906c3840dfb27e0ec726e01ad, type: 3}
+  m_Name: Level
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.LevelDefinition
+  id: level4.original.level
+  displayName: "\u68EE\u6797\u6C34\u5EAD \xB7 \u8DEF\u7EBF\u4E0E\u642D\u914D"
+  description: "原Level4场景内的简易数值配置；保留原路线、攻击方式、射程、波次及状态规则。"
+  schemaVersion: 1
+  rules: {fileID: 11400000, guid: 76a6dd34aa6a34ec5a2e3aa2f80227db, type: 2}
+  startMoney: 80
+  startLives: 20
+  enemySpeedScale: 0.65
+  waves: {fileID: 11400000, guid: 0a318a2a523fb4d039fc1bf06b9497e6, type: 2}
+  deployment: {fileID: 11400000, guid: da912c0703d7d4593acd6065d7ab5af5, type: 2}
+  presentation: {fileID: 11400000, guid: f6b9e91ae9eff46bfb467c1f9a3e96ac, type: 2}

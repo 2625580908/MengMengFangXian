@@ -1,0 +1,1 @@
+{"name":"CuteDefense.LegacyRebuild.Editor","references":["CuteDefense.LegacyRebuild","Unity.Newtonsoft.Json","Unity.InputSystem"],"includePlatforms":["Editor"],"autoReferenced":true}

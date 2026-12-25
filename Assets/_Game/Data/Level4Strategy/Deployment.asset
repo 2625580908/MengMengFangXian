@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f826f02d4469042da93c6dc18016078c, type: 3}
+  m_Name: Deployment
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.LevelDeployment
+  id: level4.strategy.deployment
+  displayName: "\u642D\u914D\u9632\u7EBF \xB7 \u56FA\u5B9A\u4F19\u4F34\u4E0E\u4E24\u6B21\u9009\u8DEF"
+  description: "Level4\u642D\u914D\u6F14\u793A\u72EC\u7ACB\u914D\u7F6E\uFF1B\u8DEF\u7EBF\u3001\u6CE2\u6B21\u3001\u751F\u547D\u4E3A\u8BBE\u8BA1\u8D77\u59CB\u503C\uFF0C\u987B\u4EE5\u771F\u5B9EPlay\u6821\u51C6\u3002\u514B\u5236\u30018\u79D2\u9644\u7740\u4E0E\u7EC4\u5408\u516C\u5F0F\u6CBF\u7528\u73B0\u6709\u5B9E\u73B0\u3002"
+  towers:
+  - slotId: slot.exit
+    displayName: "\u7535\u8033\u5154"
+    tower:
+      definition: {fileID: 11400000, guid: a9af3fdb254794fae9b20563c5015736, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  - slotId: slot.middle
+    displayName: "\u9CC4\u9C7C"
+    tower:
+      definition: {fileID: 11400000, guid: 9a417fc72ae0d4403bad1701f9c8b341, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  - slotId: slot.octopus
+    displayName: "\u7AE0\u9C7C"
+    tower:
+      definition: {fileID: 11400000, guid: 6892ffad542cb4d47ac821c747cd2a7e, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  - slotId: slot.chicken
+    displayName: "\u5C0F\u9E21"
+    tower:
+      definition: {fileID: 11400000, guid: 2f0aab3a6fc0146bea56f4a5c0d5b633, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  - slotId: slot.penguins
+    displayName: "\u53CC\u4F01\u9E45"
+    tower:
+      definition: {fileID: 11400000, guid: c4dbfe455f170442d9efc4a415f5d1de, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
+  mechanisms:
+  - instanceId: mech.prepare_rotor
+    displayName: "\u5165\u53E3\u9009\u8DEF \xB7 \u6C34\u6216\u706B"
+    definition: {fileID: 11400000, guid: ecea381152c2a40a6912788c8f634a7a, type: 2}
+  - instanceId: mech.finish_rotor
+    displayName: "\u6536\u5C3E\u9009\u8DEF \xB7 \u76F4\u63A5\u91CD\u51FB / \u611F\u7535\u63A5\u529B"
+    definition: {fileID: 11400000, guid: ecea381152c2a40a6912788c8f634a7a, type: 2}

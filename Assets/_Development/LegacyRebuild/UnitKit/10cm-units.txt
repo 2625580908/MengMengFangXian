@@ -1,0 +1,1 @@
+Prefab floor size: 0.1 x 0.1 metres. Meshes migrated once; scene root supplies final MR scale.

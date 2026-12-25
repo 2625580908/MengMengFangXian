@@ -1,0 +1,6 @@
+{
+  "name": "CuteDefense.LevelProduction",
+  "rootNamespace": "CuteDefense.Production",
+  "references": ["Unity.Newtonsoft.Json"],
+  "autoReferenced": true
+}

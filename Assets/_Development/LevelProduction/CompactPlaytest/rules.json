@@ -1,0 +1,300 @@
+{
+  "version": "compact-0.1",
+  "tick": 0.025,
+  "lives": 10,
+  "crocDamage": 28.0,
+  "crocInterval": 0.9,
+  "crocRange": 4.8,
+  "octopusDamage": 30.0,
+  "octopusInterval": 2.2,
+  "octopusRange": 2.8,
+  "blastRadius": 1.25,
+  "chickenDamage": 75.0,
+  "chickenInterval": 1.6,
+  "stoneSpeed": 6.0,
+  "rollBudget": 4.0,
+  "descentBonus": 2.0,
+  "stoneTargets": 3,
+  "beamLow": 6.0,
+  "beamMid": 14.0,
+  "beamHigh": 26.0,
+  "beamFirst": 1.5,
+  "beamSecond": 3.5,
+  "beamGrace": 0.9,
+  "beamHalfWidth": 0.35,
+  "selectorMotion": 0.65,
+  "selectorCooldown": 1.6,
+  "rotorMotion": 0.8,
+  "rotorCooldown": 12.0,
+  "entry": {
+    "x": -5.625,
+    "y": 3.0,
+    "z": 0.0
+  },
+  "gateCroc": {
+    "x": 1.4,
+    "y": 3.0,
+    "z": 1.55
+  },
+  "endCroc": {
+    "x": 10.4,
+    "y": 1.0,
+    "z": -5.5
+  },
+  "octopus": {
+    "x": 1.7,
+    "y": 2.0,
+    "z": -5.8
+  },
+  "pathA": [
+    {
+      "x": 3.6,
+      "y": 3.0,
+      "z": 0.0
+    },
+    {
+      "x": 8.65,
+      "y": 3.0,
+      "z": 0.0
+    },
+    {
+      "x": 8.65,
+      "y": 3.0,
+      "z": -0.625
+    },
+    {
+      "x": 8.65,
+      "y": 1.0,
+      "z": -4.625
+    },
+    {
+      "x": 8.65,
+      "y": 1.0,
+      "z": -7.975
+    },
+    {
+      "x": 10.65,
+      "y": 1.0,
+      "z": -7.975
+    }
+  ],
+  "pathB": [
+    {
+      "x": 0.0,
+      "y": 3.0,
+      "z": -3.6
+    },
+    {
+      "x": 0.0,
+      "y": 3.0,
+      "z": -5.1
+    },
+    {
+      "x": 0.0,
+      "y": 1.0,
+      "z": -9.1
+    },
+    {
+      "x": 0.0,
+      "y": 1.0,
+      "z": -9.725
+    },
+    {
+      "x": 2.155,
+      "y": 1.0,
+      "z": -9.725
+    }
+  ],
+  "exitB": [
+    {
+      "x": 6.495,
+      "y": 1.0,
+      "z": -9.725
+    },
+    {
+      "x": 8.65,
+      "y": 1.0,
+      "z": -9.725
+    },
+    {
+      "x": 8.65,
+      "y": 1.0,
+      "z": -7.975
+    },
+    {
+      "x": 10.65,
+      "y": 1.0,
+      "z": -7.975
+    }
+  ],
+  "stonePath": [
+    {
+      "x": 8.65,
+      "y": 3.0,
+      "z": 0.0
+    },
+    {
+      "x": 8.65,
+      "y": 3.0,
+      "z": -0.625
+    },
+    {
+      "x": 8.65,
+      "y": 1.0,
+      "z": -4.625
+    },
+    {
+      "x": 8.65,
+      "y": 1.0,
+      "z": -7.975
+    }
+  ],
+  "enemies": [
+    {
+      "id": "standard",
+      "name": "普通兵",
+      "visual": "EnemyGI",
+      "hp": 200.0,
+      "speed": 1.0,
+      "armor": 0.0,
+      "leak": 1
+    },
+    {
+      "id": "fast",
+      "name": "快跑兵",
+      "visual": "EnemyMinion",
+      "hp": 172.0,
+      "speed": 1.8,
+      "armor": 0.0,
+      "leak": 1
+    },
+    {
+      "id": "heavy",
+      "name": "重装兵",
+      "visual": "EnemyArmor",
+      "hp": 680.0,
+      "speed": 0.65,
+      "armor": 0.55,
+      "leak": 2
+    },
+    {
+      "id": "swarm",
+      "name": "集群小兵",
+      "visual": "EnemyMinion",
+      "hp": 120.0,
+      "speed": 1.1,
+      "armor": 0.0,
+      "leak": 1
+    }
+  ],
+  "waves": [
+    {
+      "name": "01 · 看懂分路",
+      "purpose": "比较两路基础输出",
+      "groups": [
+        {
+          "enemy": "standard",
+          "count": 8,
+          "at": 0.0,
+          "gap": 1.8
+        }
+      ]
+    },
+    {
+      "name": "02 · 快跑队",
+      "purpose": "短照射与单体争抢",
+      "groups": [
+        {
+          "enemy": "fast",
+          "count": 12,
+          "at": 0.0,
+          "gap": 0.9
+        }
+      ]
+    },
+    {
+      "name": "03 · 密集小队",
+      "purpose": "范围攻击需要真实编队",
+      "groups": [
+        {
+          "enemy": "swarm",
+          "count": 20,
+          "at": 0.0,
+          "gap": 0.4
+        }
+      ]
+    },
+    {
+      "name": "04 · 重装来袭",
+      "purpose": "持续增伤与中心桥回送",
+      "groups": [
+        {
+          "enemy": "heavy",
+          "count": 3,
+          "at": 0.0,
+          "gap": 13.0
+        }
+      ]
+    },
+    {
+      "name": "05 · 先快后重",
+      "purpose": "观察入口编队后切换方向",
+      "groups": [
+        {
+          "enemy": "fast",
+          "count": 8,
+          "at": 0.0,
+          "gap": 0.9
+        },
+        {
+          "enemy": "heavy",
+          "count": 2,
+          "at": 12.0,
+          "gap": 13.0
+        }
+      ]
+    },
+    {
+      "name": "06 · 两批小队",
+      "purpose": "两类敌人要求不同路线",
+      "groups": [
+        {
+          "enemy": "swarm",
+          "count": 14,
+          "at": 0.0,
+          "gap": 0.4
+        },
+        {
+          "enemy": "fast",
+          "count": 8,
+          "at": 12.0,
+          "gap": 0.85
+        }
+      ]
+    },
+    {
+      "name": "07 · 综合防守",
+      "purpose": "同时照看入口与回送时机",
+      "groups": [
+        {
+          "enemy": "heavy",
+          "count": 2,
+          "at": 0.0,
+          "gap": 13.0
+        },
+        {
+          "enemy": "swarm",
+          "count": 12,
+          "at": 21.0,
+          "gap": 0.4
+        },
+        {
+          "enemy": "fast",
+          "count": 8,
+          "at": 33.0,
+          "gap": 1.1
+        }
+      ]
+    }
+  ]
+}

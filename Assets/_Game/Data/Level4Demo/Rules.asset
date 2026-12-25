@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1147016793e2f44b1900d050986d2c03, type: 3}
+  m_Name: Rules
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.CombatRules
+  id: level4.demo.rules
+  displayName: "\u68EE\u6797\u6C34\u5EAD \xB7 \u6218\u6597\u89C4\u5219"
+  description: "Level4\u53C2\u8D5B\u6F14\u793A\u72EC\u7ACB\u914D\u7F6E\uFF1B\u57FA\u7840\u53C2\u6570\u6765\u81EA\u6218\u6597\u8BF4\u660E40\u7248\uFF0C\u6CE2\u6B21\u4E0E\u751F\u547D\u4E3A\u672C\u56FE\u8C03\u8BD5\u503C\u3002"
+  rulesVersion: tabletop-1
+  refundRatio: 1

@@ -1,0 +1,6 @@
+{
+  "name": "CuteDefense.LevelProduction.Presentation",
+  "rootNamespace": "CuteDefense.Production.Presentation",
+  "references": ["CuteDefense.LevelProduction", "Unity.InputSystem"],
+  "autoReferenced": true
+}

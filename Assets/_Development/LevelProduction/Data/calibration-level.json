@@ -1,0 +1,396 @@
+{
+  "schemaVersion": "1.0",
+  "id": "generated-100-0-r0",
+  "parentId": null,
+  "rulesVersion": "production-0.2",
+  "catalogVersion": "foundation-0.2",
+  "title": "分路接力 · 平地",
+  "intent": "根据密度与护甲选择投资和路线",
+  "seed": 100,
+  "initialGold": 120,
+  "initialLives": 20,
+  "unlockedWeapons": [
+    "T01-A",
+    "T01-B",
+    "T02-A",
+    "T02-B",
+    "T03-A",
+    "T03-B",
+    "T04-A",
+    "T04-B"
+  ],
+  "knownEnemies": [
+    "E01",
+    "E04",
+    "E07",
+    "E10"
+  ],
+  "entry": "entry",
+  "exit": "exit",
+  "bounds": {
+    "x": 12.0,
+    "y": 3.0,
+    "z": 14.0
+  },
+  "nodes": [
+    {
+      "id": "entry",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -4.0
+      }
+    },
+    {
+      "id": "choice",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -2.5
+      }
+    },
+    {
+      "id": "left",
+      "position": {
+        "x": -3.1843873444406259,
+        "y": 0.0,
+        "z": -1.5
+      }
+    },
+    {
+      "id": "right",
+      "position": {
+        "x": 3.1843873444406259,
+        "y": 0.0,
+        "z": -1.5
+      }
+    },
+    {
+      "id": "merge",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 2.0
+      }
+    },
+    {
+      "id": "exit",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 4.5
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "approach",
+      "from": "entry",
+      "to": "choice",
+      "points": [
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -4.0
+        },
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -2.5
+        }
+      ],
+      "width": 0.5
+    },
+    {
+      "id": "west_entry",
+      "from": "choice",
+      "to": "left",
+      "points": [
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -2.5
+        },
+        {
+          "x": -3.1843873444406259,
+          "y": 0.0,
+          "z": -1.5
+        }
+      ],
+      "width": 0.5
+    },
+    {
+      "id": "east_entry",
+      "from": "choice",
+      "to": "right",
+      "points": [
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -2.5
+        },
+        {
+          "x": 3.1843873444406259,
+          "y": 0.0,
+          "z": -1.5
+        }
+      ],
+      "width": 0.5
+    },
+    {
+      "id": "west_fire",
+      "from": "left",
+      "to": "merge",
+      "points": [
+        {
+          "x": -3.1843873444406259,
+          "y": 0.0,
+          "z": -1.5
+        },
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 2.0
+        }
+      ],
+      "width": 0.5
+    },
+    {
+      "id": "east_fire",
+      "from": "right",
+      "to": "merge",
+      "points": [
+        {
+          "x": 3.1843873444406259,
+          "y": 0.0,
+          "z": -1.5
+        },
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 2.0
+        }
+      ],
+      "width": 0.5
+    },
+    {
+      "id": "finish",
+      "from": "merge",
+      "to": "exit",
+      "points": [
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 2.0
+        },
+        {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 4.5
+        }
+      ],
+      "width": 0.5
+    }
+  ],
+  "towers": [
+    {
+      "id": "west_gun",
+      "baseWeapon": "T03",
+      "position": {
+        "x": -4.034387344440626,
+        "y": 0.4,
+        "z": 0.0
+      },
+      "upgrades": [
+        "T03-A",
+        "T03-B"
+      ],
+      "targetMode": "First"
+    },
+    {
+      "id": "east_gun",
+      "baseWeapon": "T04",
+      "position": {
+        "x": 4.034387344440626,
+        "y": 0.4,
+        "z": 0.0
+      },
+      "upgrades": [
+        "T04-A",
+        "T04-B"
+      ],
+      "targetMode": "First"
+    },
+    {
+      "id": "middle_gun",
+      "baseWeapon": "T01",
+      "position": {
+        "x": 0.0,
+        "y": 0.4,
+        "z": 0.1
+      },
+      "upgrades": [
+        "T01-A",
+        "T01-B"
+      ],
+      "targetMode": "First"
+    },
+    {
+      "id": "exit_gun",
+      "baseWeapon": "T01",
+      "position": {
+        "x": 0.9,
+        "y": 0.4,
+        "z": 3.5
+      },
+      "upgrades": [
+        "T01-A",
+        "T01-B"
+      ],
+      "targetMode": "First"
+    },
+    {
+      "id": "west_support",
+      "baseWeapon": "T02",
+      "position": {
+        "x": -1.5,
+        "y": 0.4,
+        "z": 2.6
+      },
+      "upgrades": [
+        "T02-A",
+        "T02-B"
+      ],
+      "targetMode": "First"
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "fork",
+      "definition": "M01-A",
+      "node": "choice",
+      "exits": [
+        "west_entry",
+        "east_entry"
+      ],
+      "initialExit": 0
+    }
+  ],
+  "obstacles": [],
+  "waves": [
+    {
+      "id": "w1",
+      "intent": "观察火力区",
+      "groups": [
+        {
+          "enemy": "E01",
+          "count": 6,
+          "at": 0.0,
+          "gap": 2.7
+        }
+      ],
+      "reward": 40
+    },
+    {
+      "id": "w2",
+      "intent": "密度压力",
+      "groups": [
+        {
+          "enemy": "E04",
+          "count": 18,
+          "at": 0.0,
+          "gap": 0.49497474683058318
+        },
+        {
+          "enemy": "E04",
+          "count": 14,
+          "at": 13.0,
+          "gap": 0.565685424949238
+        }
+      ],
+      "reward": 45
+    },
+    {
+      "id": "w3",
+      "intent": "速度与追赶",
+      "groups": [
+        {
+          "enemy": "E01",
+          "count": 8,
+          "at": 0.0,
+          "gap": 1.626345596729059
+        },
+        {
+          "enemy": "E07",
+          "count": 10,
+          "at": 14.0,
+          "gap": 1.2727922061357855
+        }
+      ],
+      "reward": 45
+    },
+    {
+      "id": "w4",
+      "intent": "装甲火力分工",
+      "groups": [
+        {
+          "enemy": "E10",
+          "count": 10,
+          "at": 0.0,
+          "gap": 2.1213203435596424
+        },
+        {
+          "enemy": "E01",
+          "count": 10,
+          "at": 19.0,
+          "gap": 1.4142135623730949
+        }
+      ],
+      "reward": 50
+    },
+    {
+      "id": "w5",
+      "intent": "两类压力接续",
+      "groups": [
+        {
+          "enemy": "E04",
+          "count": 24,
+          "at": 0.0,
+          "gap": 0.45961940777125587
+        },
+        {
+          "enemy": "E10",
+          "count": 10,
+          "at": 18.0,
+          "gap": 2.1213203435596424
+        }
+      ],
+      "reward": 50
+    },
+    {
+      "id": "w6",
+      "intent": "综合应用",
+      "groups": [
+        {
+          "enemy": "E04",
+          "count": 28,
+          "at": 0.0,
+          "gap": 0.45961940777125587
+        },
+        {
+          "enemy": "E10",
+          "count": 12,
+          "at": 20.0,
+          "gap": 1.9091883092036783
+        },
+        {
+          "enemy": "E07",
+          "count": 12,
+          "at": 42.0,
+          "gap": 1.131370849898476
+        }
+      ],
+      "reward": 0
+    }
+  ]
+}

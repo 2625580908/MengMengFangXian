@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9cedf09a1eaa48e7a40d3e62ce34926, type: 3}
+  m_Name: Rotor
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.MechanismDefinition
+  id: level4.original.rotor
+  displayName: "\u4E0A\u5C42\u65CB\u8F6C\u6865"
+  description: "\u539FLevel4\u573A\u666F\u5185\u7684\u6570\u503C\u8FED\u4EE3\uFF1B\u4FDD\u7559\u539F\u8DEF\u7EBF\u3001\u653B\u51FB\u65B9\u5F0F\u3001\u5C04\u7A0B\u3001\u653B\u9891\u53CA\u72B6\u6001\u89C4\u5219\u3002"
+  kind: 1
+  animationSeconds: 0.65
+  cooldownSeconds: 0

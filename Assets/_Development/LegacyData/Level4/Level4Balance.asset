@@ -1,0 +1,231 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23c6d84d75e494e3cb66e0b7133c78f7, type: 3}
+  m_Name: Level4Balance
+  m_EditorClassIdentifier: Assembly-CSharp::Level4BalanceProfile
+  startMoney: 120
+  startLives: 20
+  enemySpeedScale: 1
+  normal:
+    health: 100
+    speed: 1.25
+    armorPercent: 0
+    killGold: 2
+    leakDamage: 1
+    sizeMultiplier: 1
+    hoverHeight: 0
+  swarm:
+    health: 50
+    speed: 1.5
+    armorPercent: 0
+    killGold: 1
+    leakDamage: 1
+    sizeMultiplier: 1.25
+    hoverHeight: 0.1
+  runner:
+    health: 70
+    speed: 2.1
+    armorPercent: 0
+    killGold: 2
+    leakDamage: 1
+    sizeMultiplier: 1.3
+    hoverHeight: 0.12
+  armor:
+    health: 190
+    speed: 1
+    armorPercent: 35
+    killGold: 4
+    leakDamage: 2
+    sizeMultiplier: 1
+    hoverHeight: 0
+  boss:
+    health: 320
+    speed: 0.8
+    armorPercent: 25
+    killGold: 20
+    leakDamage: 4
+    sizeMultiplier: 1
+    hoverHeight: 0
+  exitCrocodile:
+    range: 3
+    verticalRange: 1.5
+    level2Cost: 100
+    level3Cost: 160
+    levels:
+    - damage: 24
+      cooldown: 1.15
+    - damage: 32
+      cooldown: 1
+    - damage: 40
+      cooldown: 0.9
+  middleCrocodile:
+    range: 3
+    verticalRange: 1.5
+    level2Cost: 100
+    level3Cost: 160
+    levels:
+    - damage: 24
+      cooldown: 1.15
+    - damage: 32
+      cooldown: 1
+    - damage: 40
+      cooldown: 0.9
+  octopus:
+    range: 3
+    verticalRange: 1.5
+    level2Cost: 120
+    level3Cost: 180
+    levels:
+    - damage: 20
+      cooldown: 2
+      radius: 0.9
+      maxTargets: 3
+    - damage: 28
+      cooldown: 1.8
+      radius: 1
+      maxTargets: 4
+    - damage: 36
+      cooldown: 1.6
+      radius: 1.1
+      maxTargets: 4
+  chicken:
+    level2Cost: 110
+    level3Cost: 170
+    levels:
+    - damage: 20
+      cooldown: 2.4
+      rollingSpeed: 6
+      maxTargets: 4
+    - damage: 28
+      cooldown: 2.2
+      rollingSpeed: 6
+      maxTargets: 5
+    - damage: 36
+      cooldown: 2
+      rollingSpeed: 6
+      maxTargets: 6
+  penguins:
+    detectionRadius: 1.2
+    checkingInterval: 0.2
+    burnTriggerSeconds: 0.75
+    attackSeconds: 5
+    dizzySeconds: 2
+    level2Cost: 130
+    level3Cost: 190
+    levels:
+    - directDamage: 15
+      burnDamage: 3
+      burnDuration: 3
+    - directDamage: 20
+      burnDamage: 4
+      burnDuration: 3
+    - directDamage: 26
+      burnDamage: 5
+      burnDuration: 3
+  mechanisms:
+  - id: 0
+    animationSeconds: 0.6
+    cooldownSeconds: 4
+  - id: 1
+    animationSeconds: 0.6
+    cooldownSeconds: 4
+  - id: 2
+    animationSeconds: 0.6
+    cooldownSeconds: 4
+  rounds:
+  - purpose: "\u8BA4\u8BC6\u9053\u8DEF\u548C\u57FA\u7840\u706B\u529B"
+    clearGold: 40
+    groups:
+    - enemy: 0
+      count: 6
+      startAtSeconds: 0
+      gapSeconds: 3
+  - purpose: "\u5BC6\u96C6\u5C0F\u5175\u4E0E\u7FA4\u653B"
+    clearGold: 40
+    groups:
+    - enemy: 1
+      count: 7
+      startAtSeconds: 0
+      gapSeconds: 0.7
+    - enemy: 1
+      count: 7
+      startAtSeconds: 12
+      gapSeconds: 0.7
+  - purpose: "\u5FEB\u5175\u548C\u666E\u901A\u5175\u6DF7\u7F16"
+    clearGold: 45
+    groups:
+    - enemy: 2
+      count: 5
+      startAtSeconds: 0
+      gapSeconds: 2
+    - enemy: 0
+      count: 4
+      startAtSeconds: 15
+      gapSeconds: 2.5
+  - purpose: "\u88C5\u7532\u4E0E\u666E\u901A\u5175\u63A5\u529B"
+    clearGold: 45
+    groups:
+    - enemy: 3
+      count: 4
+      startAtSeconds: 0
+      gapSeconds: 3
+    - enemy: 0
+      count: 5
+      startAtSeconds: 18
+      gapSeconds: 2
+  - purpose: "\u88C5\u7532\u5230\u5C0F\u5175\u518D\u5230\u5FEB\u5175"
+    clearGold: 50
+    groups:
+    - enemy: 3
+      count: 4
+      startAtSeconds: 0
+      gapSeconds: 3
+    - enemy: 1
+      count: 10
+      startAtSeconds: 20
+      gapSeconds: 0.7
+    - enemy: 2
+      count: 5
+      startAtSeconds: 38
+      gapSeconds: 1.5
+  - purpose: "\u7CBE\u82F1\u4E0E\u591A\u6CE2\u7EC4\u5408"
+    clearGold: 0
+    groups:
+    - enemy: 4
+      count: 1
+      startAtSeconds: 0
+      gapSeconds: 1
+    - enemy: 3
+      count: 4
+      startAtSeconds: 12
+      gapSeconds: 3
+    - enemy: 1
+      count: 12
+      startAtSeconds: 30
+      gapSeconds: 0.65
+    - enemy: 2
+      count: 6
+      startAtSeconds: 50
+      gapSeconds: 1.5
+  effects:
+  - prefabName: VFX_Crocodile_Attack_Bullet
+    sizeMultiplier: 0.7
+  - prefabName: VFX_Crocodile_Attack_Hit
+    sizeMultiplier: 0.3
+  - prefabName: VFX_Octopus_Attack_Bullet
+    sizeMultiplier: 0.75
+  - prefabName: VFX_Octopus_Attack_Hit
+    sizeMultiplier: 0.65
+  - prefabName: VFX_Rooster_Attack_Bullet
+    sizeMultiplier: 0.45
+  - prefabName: VFX_Penguin_Attack_Hit_Fire
+    sizeMultiplier: 0.55

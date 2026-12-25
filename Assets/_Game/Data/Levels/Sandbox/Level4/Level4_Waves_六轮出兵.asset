@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16dded512a04f474c92496ec674de6fa, type: 3}
+  m_Name: "Level4_Waves_\u516D\u8F6E\u51FA\u5175"
+  m_EditorClassIdentifier: Assembly-CSharp::CuteDefense.Data.WaveSchedule
+  id: waves.sandbox.level4
+  displayName: "Level_4 \u516D\u8F6E\u51FA\u5175"
+  description: "\u4ECE Level_4 \u5F53\u524D\u6709\u6548\u914D\u7F6E\u8FC1\u79FB\uFF1B\u4E2D\u6587\u540D\u79F0\u53EF\u6539\uFF0C\u7A33\u5B9A ID \u7528\u4E8E\u5173\u8054\u3002"
+  rounds:
+  - id: wave.01
+    displayName: "\u7B2C1\u8F6E"
+    purpose: "\u8BA4\u8BC6\u9053\u8DEF\u548C\u57FA\u7840\u706B\u529B"
+    clearGold: 40
+    groups:
+    - displayName: "\u7B2C1\u7EC4 \xB7 \u666E\u901A\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: 2fdf68da7234447bb895beb1aca8f7cb, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 6
+      startAtSeconds: 0
+      gapSeconds: 3
+  - id: wave.02
+    displayName: "\u7B2C2\u8F6E"
+    purpose: "\u5BC6\u96C6\u5C0F\u5175\u4E0E\u7FA4\u653B"
+    clearGold: 40
+    groups:
+    - displayName: "\u7B2C1\u7EC4 \xB7 \u5C0F\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: f41cc7544eb984920983ce4a2e954a01, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 7
+      startAtSeconds: 0
+      gapSeconds: 0.7
+    - displayName: "\u7B2C2\u7EC4 \xB7 \u5C0F\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: f41cc7544eb984920983ce4a2e954a01, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 7
+      startAtSeconds: 12
+      gapSeconds: 0.7
+  - id: wave.03
+    displayName: "\u7B2C3\u8F6E"
+    purpose: "\u5FEB\u5175\u548C\u666E\u901A\u5175\u6DF7\u7F16"
+    clearGold: 45
+    groups:
+    - displayName: "\u7B2C1\u7EC4 \xB7 \u5FEB\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: 19bcdb17d2fe04d7d9b61b55a6dbfcdf, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 5
+      startAtSeconds: 0
+      gapSeconds: 2
+    - displayName: "\u7B2C2\u7EC4 \xB7 \u666E\u901A\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: 2fdf68da7234447bb895beb1aca8f7cb, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 4
+      startAtSeconds: 15
+      gapSeconds: 2.5
+  - id: wave.04
+    displayName: "\u7B2C4\u8F6E"
+    purpose: "\u88C5\u7532\u4E0E\u666E\u901A\u5175\u63A5\u529B"
+    clearGold: 45
+    groups:
+    - displayName: "\u7B2C1\u7EC4 \xB7 \u88C5\u7532\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: 2a62115a9b8d946adbc3645a25d808ab, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 4
+      startAtSeconds: 0
+      gapSeconds: 3
+    - displayName: "\u7B2C2\u7EC4 \xB7 \u666E\u901A\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: 2fdf68da7234447bb895beb1aca8f7cb, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 5
+      startAtSeconds: 18
+      gapSeconds: 2
+  - id: wave.05
+    displayName: "\u7B2C5\u8F6E"
+    purpose: "\u88C5\u7532\u5230\u5C0F\u5175\u518D\u5230\u5FEB\u5175"
+    clearGold: 50
+    groups:
+    - displayName: "\u7B2C1\u7EC4 \xB7 \u88C5\u7532\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: 2a62115a9b8d946adbc3645a25d808ab, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 4
+      startAtSeconds: 0
+      gapSeconds: 3
+    - displayName: "\u7B2C2\u7EC4 \xB7 \u5C0F\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: f41cc7544eb984920983ce4a2e954a01, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 10
+      startAtSeconds: 20
+      gapSeconds: 0.7
+    - displayName: "\u7B2C3\u7EC4 \xB7 \u5FEB\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: 19bcdb17d2fe04d7d9b61b55a6dbfcdf, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 5
+      startAtSeconds: 38
+      gapSeconds: 1.5
+  - id: wave.06
+    displayName: "\u7B2C6\u8F6E"
+    purpose: "\u7CBE\u82F1\u4E0E\u591A\u6CE2\u7EC4\u5408"
+    clearGold: 0
+    groups:
+    - displayName: "\u7B2C1\u7EC4 \xB7 \u7CBE\u82F1"
+      enemy:
+        definition: {fileID: 11400000, guid: 51d87578ccf0a4d389ae47a88916e8a5, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 1
+      startAtSeconds: 0
+      gapSeconds: 1
+    - displayName: "\u7B2C2\u7EC4 \xB7 \u88C5\u7532\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: 2a62115a9b8d946adbc3645a25d808ab, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 4
+      startAtSeconds: 12
+      gapSeconds: 3
+    - displayName: "\u7B2C3\u7EC4 \xB7 \u5C0F\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: f41cc7544eb984920983ce4a2e954a01, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 12
+      startAtSeconds: 30
+      gapSeconds: 0.65
+    - displayName: "\u7B2C4\u7EC4 \xB7 \u5FEB\u5175"
+      enemy:
+        definition: {fileID: 11400000, guid: 19bcdb17d2fe04d7d9b61b55a6dbfcdf, type: 2}
+        variant: {fileID: 0}
+      spawnPointId: spawn.entry
+      count: 6
+      startAtSeconds: 50
+      gapSeconds: 1.5
