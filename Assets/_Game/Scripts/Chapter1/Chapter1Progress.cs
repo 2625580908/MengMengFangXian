@@ -8,7 +8,6 @@ namespace CuteDefense.Chapter1
         public const int LevelCount = 5;
         const string ProgressKey = "CuteDefense.Chapter1.Completed";
         public static int Completed => Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey, 0), 0, LevelCount);
-        public static int Unlocked => Mathf.Min(Completed + 1, LevelCount);
         public static string SceneName(int level) => "Chapter1_" + level;
         public static bool IsChapterScene => SceneManager.GetActiveScene().name.StartsWith("Chapter1_");
         public static void Complete(int level)
@@ -19,7 +18,7 @@ namespace CuteDefense.Chapter1
         }
         public static void Load(int level)
         {
-            if (level < 1 || level > Unlocked) return;
+            if (level < 1 || level > LevelCount) return;
             Time.timeScale = 1;
             SceneManager.LoadScene(SceneName(level));
         }

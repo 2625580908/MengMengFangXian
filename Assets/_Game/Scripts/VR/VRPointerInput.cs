@@ -193,8 +193,13 @@ public sealed class VRPointerInput : MonoBehaviour
 
         if (_xrCamera != null) { _xrCamera.clearFlags = CameraClearFlags.SolidColor; _xrCamera.backgroundColor = Color.clear; }
         RenderSettings.skybox = null;
+        var uiCamera = _xrCamera;
+#if UNITY_EDITOR || UNITY_STANDALONE
+        // Opening a gameplay scene directly does not create START's persistent XR camera.
+        if (uiCamera == null) uiCamera = Camera.main;
+#endif
         foreach (var ui in FindObjectsByType<DemoWorldUI>(FindObjectsInactive.Include))
-            if (ui.gameObject.scene == scene && _xrCamera != null) ui.Place(_xrCamera);
+            if (ui.gameObject.scene == scene && uiCamera != null) ui.Place(uiCamera);
         RefreshHandInteractors();
 #if UNITY_ANDROID && !UNITY_EDITOR
         var runtime = XRGeneralSettings.Instance != null ? XRGeneralSettings.Instance.Manager : null;
@@ -315,7 +320,8 @@ public sealed class VRPointerInput : MonoBehaviour
             }
 
             Transform hitTransform = hits[i].transform;
-            bool isGameplayTarget = hitTransform.GetComponentInParent<TurretLevel>() != null ||
+            bool isGameplayTarget = hitTransform.GetComponentInParent<TabletopHitProxy>()?.target != null ||
+                                    hitTransform.GetComponentInParent<TurretLevel>() != null ||
                                     hitTransform.GetComponentInParent<SwitchPathTrigger>() != null ||
                                     hitTransform.CompareTag("Player");
             if (isGameplayTarget)

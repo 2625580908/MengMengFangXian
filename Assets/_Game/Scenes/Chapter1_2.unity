@@ -864,7 +864,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &69673390
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4858,7 +4858,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &363347635
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11391,7 +11391,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &829885183
 RectTransform:
   m_ObjectHideFlags: 0
@@ -13865,7 +13865,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &963574389
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14112,7 +14112,12 @@ MonoBehaviour:
   - {fileID: 69673394}
   - {fileID: 829885187}
   - {fileID: 1028200884}
-  modalPanels: []
+  - {fileID: 6065947220877287841}
+  - {fileID: 7321453462608868724}
+  - {fileID: 8600596745261419956}
+  - {fileID: 8878213833244838437}
+  modalPanels:
+  - {fileID: 8600596745261419956}
 --- !u!114 &972767709
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14133,8 +14138,8 @@ MonoBehaviour:
   tutorial: {fileID: 1257935406}
   mechanisms: {fileID: 2066952117}
   result: {fileID: 1328369367}
-  startWave: {fileID: 363347636}
-  pause: {fileID: 1168278851}
+  startWave: {fileID: 7321453462491531639}
+  pause: {fileID: 547883799274075958}
   restart: {fileID: 1748145457}
   next: {fileID: 1034011148}
   back: {fileID: 2119044598}
@@ -14155,6 +14160,11 @@ MonoBehaviour:
   - {fileID: 1568948902}
   mechanismBindings:
   - {fileID: 2035727303}
+  battleHud: {fileID: 974624323}
+  battleSettings: {fileID: 8600596745261419953}
+  legacyStatusStrip: {fileID: 963574388}
+  resumeButton: {fileID: 4682078025177656092}
+  towerUpgrade: {fileID: 1892230235}
 --- !u!1 &974004448
 GameObject:
   m_ObjectHideFlags: 0
@@ -14350,7 +14360,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &974624324
 Transform:
   m_ObjectHideFlags: 0
@@ -16942,7 +16952,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1168278850
 RectTransform:
   m_ObjectHideFlags: 0
@@ -19228,7 +19238,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1375656632
 RectTransform:
   m_ObjectHideFlags: 0
@@ -27305,6 +27315,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1892230234}
+  - component: {fileID: 1892230235}
   m_Layer: 0
   m_Name: TurretUpgrade
   m_TagString: Untagged
@@ -27327,6 +27338,45 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1225430807}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1892230235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1892230233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a8f66bb827ea4356b2459c9ada659f8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  aoe_1to2: 500
+  aoe_2to3: 500
+  shoot_1to2: 200
+  shoot_2to3: 200
+  lazer_1to2: 500
+  lazer_2to3: 500
+  stone_1to2: 200
+  stone_2to3: 200
+  aoe_Damage: 1
+  aoe_SlowDownTime: 1
+  aoe_CD: 0.3
+  shoot_Range: 0
+  shoot_CD: 0.8
+  shoot_turnSpeed: 1
+  stone_CD: 0.4
+  lazer_CD: 0.2
+  lazer_BurnDamage: 1
+  lazer_BuranDuration: 1
+  turretSelected: OpenLevelUI
+  turretLevelUp: Upgrade_2
+  turretLevelDown: Downgrade
+  UI: {fileID: 8878213833244838434}
+  chapterSelection: 1
+  upgradeMoney: {fileID: 3082204432489127849}
+  downgradeMoney: {fileID: 8598503635361277177}
+  UpgradeButtonUI: {fileID: 8331738289737309282}
+  DowngradeButtonUI: {fileID: 3591045772592504157}
 --- !u!1 &1893928242
 GameObject:
   m_ObjectHideFlags: 0
@@ -30814,9 +30864,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: ButtonMaster, Assembly-CSharp
-        m_MethodName: OnRestart
+      - m_Target: {fileID: 972767709}
+        m_TargetAssemblyTypeName: CuteDefense.Chapter1.Chapter1UI, Assembly-CSharp
+        m_MethodName: RestartFromSettings
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -30869,19 +30919,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 8992717289949847471}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: ButtonMaster, Assembly-CSharp
-        m_MethodName: OnPause
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &613260186066429331
 GameObject:
   m_ObjectHideFlags: 0
@@ -31191,9 +31229,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: ButtonMaster, Assembly-CSharp
-        m_MethodName: OnResume
+      - m_Target: {fileID: 972767709}
+        m_TargetAssemblyTypeName: CuteDefense.Chapter1.Chapter1UI, Assembly-CSharp
+        m_MethodName: ResumeBattle
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -32133,7 +32171,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1892230235}
         m_TargetAssemblyTypeName: TurretUpgrade, Assembly-CSharp
         m_MethodName: UpgradeButton
         m_Mode: 1
@@ -32287,9 +32325,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: ButtonMaster, Assembly-CSharp
-        m_MethodName: OnQuit
+      - m_Target: {fileID: 972767709}
+        m_TargetAssemblyTypeName: CuteDefense.Chapter1.Chapter1UI, Assembly-CSharp
+        m_MethodName: QuitFromSettings
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -32677,9 +32715,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: ButtonMaster, Assembly-CSharp
-        m_MethodName: MainMenu
+      - m_Target: {fileID: 972767709}
+        m_TargetAssemblyTypeName: CuteDefense.Chapter1.Chapter1UI, Assembly-CSharp
+        m_MethodName: ReturnFromSettings
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -34217,9 +34255,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: ButtonMaster, Assembly-CSharp
-        m_MethodName: OnResume
+      - m_Target: {fileID: 972767709}
+        m_TargetAssemblyTypeName: CuteDefense.Chapter1.Chapter1UI, Assembly-CSharp
+        m_MethodName: ResumeBattle
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -34700,7 +34738,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1892230235}
         m_TargetAssemblyTypeName: TurretUpgrade, Assembly-CSharp
         m_MethodName: DowngradeButton
         m_Mode: 1
@@ -36221,7 +36259,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5904036024284008637}
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: 0.77}
+  m_LocalPosition: {x: 0, y: 0, z: 2.5}
   m_LocalScale: {x: 0.00870023, y: 0.00870023, z: 0.00870023}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -36241,7 +36279,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 10.63}
+  m_AnchoredPosition: {x: 0, y: 8}
   m_SizeDelta: {x: 1000, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &5709657280342118956
@@ -36664,9 +36702,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: ButtonMaster, Assembly-CSharp
-        m_MethodName: OnMenuOpen
+      - m_Target: {fileID: 972767709}
+        m_TargetAssemblyTypeName: CuteDefense.Chapter1.Chapter1UI, Assembly-CSharp
+        m_MethodName: OpenBattleSettings
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

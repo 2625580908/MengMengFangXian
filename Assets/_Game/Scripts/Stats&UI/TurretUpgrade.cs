@@ -60,6 +60,7 @@ public class TurretUpgrade : MonoBehaviour
     
     [Header("UI")]
     [SerializeField] private GameObject UI;
+    [SerializeField] private bool chapterSelection;
     public TextMeshProUGUI upgradeMoney;
     public TextMeshProUGUI downgradeMoney;
     public GameObject UpgradeButtonUI;
@@ -74,7 +75,7 @@ public class TurretUpgrade : MonoBehaviour
 
     private void OnEnable()
     {
-        VRPointerInput.WorldClicked += OnWorldPointerClicked;
+        if (!chapterSelection) VRPointerInput.WorldClicked += OnWorldPointerClicked;
     }
 
     private void OnDisable()
@@ -84,6 +85,11 @@ public class TurretUpgrade : MonoBehaviour
 
     public void Update()
     {
+        if (chapterSelection)
+        {
+            if (UI.activeSelf) RefreshChapterButtons();
+            return;
+        }
         if (_curlevel <= 1 || !LevelStatus.CanRefund)
         {
             DowngradeButtonUI.SetActive(false);
@@ -168,11 +174,12 @@ public class TurretUpgrade : MonoBehaviour
 
     public void UpgradeButton()
     {
+        if (chapterSelection && (SelectedTower == null || Time.timeScale <= 0)) return;
         if (!LevelStatus.CanUpgrade || _turretLevel == null) return;
         _money = LevelStatus.Money;
         if (configuredSlot != null)
         {
-            if (configuredSlot.TryUpgrade()) AudioManager.Instance.PlaySFX(turretLevelUp);
+            if (configuredSlot.TryUpgrade()) AudioManager.Instance?.PlaySFX(turretLevelUp);
             _curlevel = configuredSlot.Level; GameEvents.Instance.UpdateDisplay(); return;
         }
         if (_curlevel >= 3)
@@ -207,10 +214,11 @@ public class TurretUpgrade : MonoBehaviour
 
     public void DowngradeButton()
     {
+        if (chapterSelection && (SelectedTower == null || Time.timeScale <= 0)) return;
         if (!LevelStatus.CanRefund || _turretLevel == null) return;
         if (configuredSlot != null)
         {
-            if (configuredSlot.TryDowngrade()) AudioManager.Instance.PlaySFX(turretLevelDown);
+            if (configuredSlot.TryDowngrade()) AudioManager.Instance?.PlaySFX(turretLevelDown);
             _curlevel = configuredSlot.Level; GameEvents.Instance.UpdateDisplay(); return;
         }
         if (_curlevel > 1 && paidCosts.TryGetValue(_turretLevel, out var costs) && costs.Count > 0)
@@ -223,7 +231,32 @@ public class TurretUpgrade : MonoBehaviour
 
     public void SelectTower(CuteDefense.Runtime.TowerSlotBinding tower)
     {
+        if (chapterSelection && (tower == null || tower.Config == null || !LevelStatus.CanUpgrade || Time.timeScale <= 0))
+        {
+            CloseUpgradeMenu();
+            return;
+        }
         SelectTurret(tower != null ? tower.GetComponent<TurretLevel>() : null);
+        if (chapterSelection && UI.activeSelf)
+        {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            UI.GetComponent<Canvas>().worldCamera = Camera.main;
+            var mouseRaycaster = UI.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+            if (mouseRaycaster != null) mouseRaycaster.enabled = true;
+#endif
+            RefreshChapterButtons();
+        }
+    }
+
+    void RefreshChapterButtons()
+    {
+        bool canEdit = Time.timeScale > 0 && LevelStatus.CanUpgrade;
+        var tower = SelectedTower;
+        if (tower == null || !canEdit) { CloseUpgradeMenu(); return; }
+        RefreshSelection();
+        UpgradeButtonUI.SetActive(tower.Level < tower.MaxLevel);
+        UpgradeButtonUI.GetComponent<UnityEngine.UI.Button>().interactable = LevelStatus.Money >= tower.UpgradeCost;
+        DowngradeButtonUI.SetActive(LevelStatus.CanRefund && tower.Refund > 0);
     }
 
     private void SelectTurret(TurretLevel turret)
@@ -252,7 +285,7 @@ public class TurretUpgrade : MonoBehaviour
             return;
         }
 
-        AudioManager.Instance.PlaySFX(turretSelected);
+        AudioManager.Instance?.PlaySFX(turretSelected);
         UI.SetActive(true);
         PlaceUpgradeMenu(turretRoot);
         _curlevel = _turretLevel.currentLevel;
@@ -263,7 +296,7 @@ public class TurretUpgrade : MonoBehaviour
     private void PlaceUpgradeMenu(Transform turret)
     {
         var level = TabletopLevel.Instance;
-        if (level == null || level.manipulation == null || Camera.main == null) return;
+        if (level == null || (!chapterSelection && level.manipulation == null) || Camera.main == null) return;
         var rect = UI.transform as RectTransform;
         var towardPlayer = Vector3.ProjectOnPlane(Camera.main.transform.position - turret.position, Vector3.up).normalized;
         if (towardPlayer.sqrMagnitude < .01f) towardPlayer = -Camera.main.transform.forward;

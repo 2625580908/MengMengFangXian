@@ -6,6 +6,8 @@ public sealed class CompactSampleLesson : MonoBehaviour
 {
     public TabletopRouteGraph graph;
     public TabletopMechanism mechanism;
+    [SerializeField] bool allowTowerUpgrades;
+    public bool AllowTowerUpgrades => allowTowerUpgrades;
     const float FinalSwitchSeconds = 8f;
     float finalSwitchDeadline = -1f;
     public bool FinalGroupReleased { get; private set; }
@@ -52,7 +54,8 @@ public sealed class CompactSampleLesson : MonoBehaviour
     {
         get
         {
-            const string fixedTowers = "塔固定：北A章鱼群攻，东B鳄鱼单体；仅操作M1。\n";
+            string fixedTowers = "塔固定：北A章鱼群攻，东B鳄鱼单体。" +
+                (AllowTowerUpgrades ? "点击动物塔可升级；机关操作仍在 M1。\n" : "仅操作M1。\n");
             var manager = StatusManager.Current;
             if (manager == null || manager.Phase == LevelPhase.Preparing)
             {

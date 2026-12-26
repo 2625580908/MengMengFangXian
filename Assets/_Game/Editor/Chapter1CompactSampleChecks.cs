@@ -226,7 +226,14 @@ public static class Chapter1CompactSampleChecks
         {
             Require(tower.Level == 1 && (tower.Config.Special == Chapter1TowerSpecial.Octopus || tower.Config.Special == Chapter1TowerSpecial.Crocodile), "Unexpected fixed preset tower/level");
             int level = tower.Level, money = LevelStatus.Money;
-            Require(!tower.TryUpgrade() && !tower.TryDowngrade() && level == tower.Level && money == LevelStatus.Money, "Fixed tower old upgrade/refund entry mutated state");
+            if (lesson.AllowTowerUpgrades)
+            {
+                int cost = tower.UpgradeCost;
+                Require(tower.TryUpgrade() && tower.Level == level + 1 && LevelStatus.Money == money - cost, "Sample tower upgrade did not charge its configured cost");
+                Require(tower.TryDowngrade() && tower.Level == level && LevelStatus.Money == money, "Sample tower refund did not restore the lesson baseline");
+            }
+            else
+                Require(!tower.TryUpgrade() && !tower.TryDowngrade() && level == tower.Level && money == LevelStatus.Money, "Fixed tower old upgrade/refund entry mutated state");
         }
         if (report.episodes.Count == 2 && report.stage == "restart") { report.restartReset = true; Trace("final-restart", "Initial B/round0/empty/alive/fixed towers reset after real UI restart"); Finish(null); return; }
         report.episodes.Add(new Episode { policy = report.episodes.Count == 0 ? "correct-teaching" : "bounded-negative-probes", startTime = Time.time });

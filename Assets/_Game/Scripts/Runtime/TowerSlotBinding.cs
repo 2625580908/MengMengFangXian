@@ -23,7 +23,7 @@ namespace CuteDefense.Runtime
         }
         public bool TryUpgrade()
         {
-            if(CompactSampleLesson.Current != null || !LevelStatus.CanUpgrade || Config==null) return false;
+            if(CompactSampleLesson.Current is { AllowTowerUpgrades: false } || !LevelStatus.CanUpgrade || Config==null) return false;
             int cost=UpgradeCost;
             if(Level>=MaxLevel || LevelStatus.Money<cost) return false;
             LevelStatus.Money-=cost; paidCosts.Push(cost);
@@ -31,7 +31,7 @@ namespace CuteDefense.Runtime
         }
         public bool TryDowngrade()
         {
-            if(CompactSampleLesson.Current != null || !LevelStatus.CanRefund || Config==null || Level<=1 || paidCosts.Count==0) return false;
+            if(CompactSampleLesson.Current is { AllowTowerUpgrades: false } || !LevelStatus.CanRefund || Config==null || Level<=1 || paidCosts.Count==0) return false;
             int refund=Refund; if(paidCosts.Count>0) paidCosts.Pop();
             var tower=GetComponent<TurretLevel>(); tower.currentLevel--; Config.Apply(tower);
             LevelStatus.Money+=refund; return true;

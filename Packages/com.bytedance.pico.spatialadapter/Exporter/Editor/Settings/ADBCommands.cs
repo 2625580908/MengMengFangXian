@@ -5,7 +5,9 @@ using System.Text.RegularExpressions;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+#if UNITY_ANDROID
 using UnityEditor.Android;
+#endif
 
 namespace ByteDance.PICO.SpatialAdapter.Exporter.Editor
 {
@@ -15,7 +17,14 @@ namespace ByteDance.PICO.SpatialAdapter.Exporter.Editor
 
         private static string GetADBPath()
         {
+#if UNITY_ANDROID
             string sdkPath = AndroidExternalToolsSettings.sdkRootPath;
+#else
+            // Desktop Play can run without Unity's Android Build Support module.
+            string sdkPath = EditorPrefs.GetString("AndroidSdkRoot");
+            if (string.IsNullOrEmpty(sdkPath))
+                sdkPath = Environment.GetEnvironmentVariable("ANDROID_HOME");
+#endif
 
             if (string.IsNullOrEmpty(sdkPath))
             {

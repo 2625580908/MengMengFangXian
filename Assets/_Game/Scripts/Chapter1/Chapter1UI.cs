@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using CuteDefense.Data;
 using CuteDefense.Runtime;
@@ -21,26 +22,71 @@ namespace CuteDefense.Chapter1
         [SerializeField] GameObject settlementPanel;
         [SerializeField] Text settlementSummary;
         [SerializeField] Button settlementRestart, settlementBack;
+        [SerializeField] GameObject battleHud, battleSettings, legacyStatusStrip;
+        [SerializeField] Button resumeButton;
+        [SerializeField] TurretUpgrade towerUpgrade;
+        public TurretUpgrade TowerUpgrade => towerUpgrade;
         bool settled;
+        TMPro.TMP_Text waveButtonLabel;
+        string waveButtonCaption;
+        readonly Dictionary<TMPro.TMP_FontAsset, TMPro.TMP_FontAsset> hudFonts = new();
         bool CompactSample => !mainMenu && CompactSampleLesson.Current != null;
         public TowerSlotBinding SelectedTower { get; private set; }
         public TabletopMechanism SelectedMechanism { get; private set; }
+        void Awake()
+        {
+            if (battleHud == null) return;
+            // TMP otherwise writes newly used numbers into the shared project atlas in Editor Play.
+            foreach (var label in battleHud.GetComponentsInChildren<TMPro.TMP_Text>(true))
+            {
+                var original = label.font;
+                if (original == null || original.sourceFontFile == null ||
+                    original.atlasPopulationMode == TMPro.AtlasPopulationMode.Static) continue;
+                if (!hudFonts.TryGetValue(original, out var runtimeFont))
+                {
+                    runtimeFont = TMPro.TMP_FontAsset.CreateFontAsset(original.sourceFontFile, 64, 8,
+                        UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 512, 512,
+                        TMPro.AtlasPopulationMode.Dynamic, true);
+                    runtimeFont.hideFlags = HideFlags.HideAndDontSave;
+                    hudFonts.Add(original, runtimeFont);
+                }
+                label.font = runtimeFont;
+                label.fontSharedMaterial = runtimeFont.material;
+            }
+        }
+        void OnDestroy()
+        {
+            foreach (var font in hudFonts.Values)
+            {
+                Destroy(font.material);
+                foreach (var atlas in font.atlasTextures) Destroy(atlas);
+                Destroy(font);
+            }
+        }
         void OnEnable() { VRPointerInput.WorldClicked += SelectFromWorldHit; }
         void OnDisable() { VRPointerInput.WorldClicked -= SelectFromWorldHit; }
         public void SelectFromWorldHit(RaycastHit hit)
         {
-            if (mainMenu || hit.collider == null) return;
-            var target = hit.collider.GetComponent<TabletopHitProxy>()?.target;
+            if (mainMenu || hit.collider == null || (towerUpgrade != null && Application.isPlaying &&
+                (settled || Time.timeScale <= 0 || !LevelStatus.CanUpgrade))) return;
+            var target = hit.collider.GetComponentInParent<TabletopHitProxy>()?.target;
             var tower = target != null ? target.GetComponentInParent<TowerSlotBinding>() : hit.collider.GetComponentInParent<TowerSlotBinding>();
-            if (!CompactSample && tower != null && towers != null && System.Array.IndexOf(towers,tower) >= 0) { SelectTower(tower); return; }
+            if ((!CompactSample || towerUpgrade != null) && tower != null && towers != null && System.Array.IndexOf(towers,tower) >= 0)
+            { SelectTower(tower); return; }
             var mechanism = target != null ? target.GetComponentInParent<TabletopMechanism>() : hit.collider.GetComponentInParent<TabletopMechanism>();
             if (mechanism != null && mechanismBindings != null && System.Array.IndexOf(mechanismBindings,mechanism) >= 0)
                 SelectMechanism(mechanism);
+            else if (towerUpgrade != null)
+            {
+                SelectedTower = null;
+                towerUpgrade.CloseUpgradeMenu();
+            }
             // SwitchPathTrigger owns physical WorldClicked activation; selecting here must not activate it a second time.
         }
         void SelectMechanism(TabletopMechanism mechanism)
         {
             SelectedMechanism = mechanism; SelectedTower = null;
+            if (towerUpgrade != null) towerUpgrade.CloseUpgradeMenu();
             for (int i = 0; i < towers.Length; i++) RefreshTowerLabel(i);
         }
         void OperateMechanism(int index)
@@ -55,11 +101,12 @@ namespace CuteDefense.Chapter1
         void SelectTower(TowerSlotBinding tower)
         {
             SelectedTower = tower; SelectedMechanism = null;
-            for (int i = 0; i < towers.Length; i++) RefreshTowerLabel(i);
+            if (towerUpgrade != null) towerUpgrade.SelectTower(tower);
+            else for (int i = 0; i < towers.Length; i++) RefreshTowerLabel(i);
         }
         void RefreshTowerLabel(int index)
         {
-            if (CompactSample) return;
+            if (CompactSample || towerUpgrade != null) return;
             var tower = towers[index]; var config = tower.Preview();
             if (config == null) return;
             int level = tower.PreviewLevel();
@@ -84,26 +131,31 @@ namespace CuteDefense.Chapter1
             if (mainMenu)
             {
                 int completed = Chapter1Progress.Completed;
-                int unlocked = Chapter1Progress.Unlocked;
                 for (int i = 0; i < levels.Length; i++)
                 {
                     int level = i + 1;
                     levels[i].onClick.AddListener(() => Chapter1Progress.Load(level));
-                    levels[i].interactable = level <= unlocked;
+                    levels[i].interactable = level <= Chapter1Progress.LevelCount;
                     if (levels[i].transform.Find("State")?.GetComponent<Text>() is Text state)
                     {
-                        state.text = level <= completed ? "已通关" : level <= unlocked ? "可挑战" : "未解锁";
-                        state.color = level <= completed ? new Color32(51, 91, 72, 255) :
-                            level <= unlocked ? new Color32(39, 105, 73, 255) : new Color32(89, 99, 88, 255);
+                        state.text = "可挑战";
+                        state.color = new Color32(39, 105, 73, 255);
                     }
                 }
-                status.text = completed == 5 ? "第一章已完成 · 可重玩全部五关" : "已通关 " + completed + "/5 · 下一关 1-" + unlocked;
+                status.text = "第一章全部开放 · 可任选关卡" + (completed > 0 ? " · 最高通关 1-" + completed : "");
                 return;
             }
             title.text = "森林遗迹 · 1-" + levelIndex;
             tutorial.text = CompactSample ? CompactSampleLesson.Current.Tutorial : Lesson(levelIndex);
-            startWave.onClick.AddListener(() => StatusManager.Current?.TrySpawnARound());
-            pause.onClick.AddListener(() => { if (!settled) Time.timeScale = Time.timeScale == 0 ? 1 : 0; });
+            startWave.onClick.AddListener(() => { if (Time.timeScale > 0) StatusManager.Current?.TrySpawnARound(); });
+            if (battleHud != null)
+            {
+                pause.onClick.AddListener(() => SetBattlePaused(true));
+                waveButtonLabel = startWave.GetComponentInChildren<TMPro.TMP_Text>(true);
+                waveButtonCaption = waveButtonLabel.text;
+            }
+            else
+                pause.onClick.AddListener(() => { if (!settled) Time.timeScale = Time.timeScale == 0 ? 1 : 0; });
             restart.onClick.AddListener(Chapter1Progress.Restart);
             back.onClick.AddListener(Chapter1Progress.Menu);
             if (settlementPanel != null)
@@ -112,7 +164,7 @@ namespace CuteDefense.Chapter1
                 settlementBack.onClick.AddListener(Chapter1Progress.Menu);
             }
             next.onClick.AddListener(() => { if (!CompactSample && StatusManager.Current?.Phase == LevelPhase.Won && levelIndex < 5) Chapter1Progress.Load(levelIndex + 1); });
-            for (int i = 0; !CompactSample && i < towers.Length; i++)
+            for (int i = 0; towerUpgrade == null && !CompactSample && i < towers.Length; i++)
             {
                 int index = i;
                 upgrades[i].onClick.AddListener(() => { SelectTower(towers[index]); towers[index].TryUpgrade(); });
@@ -124,6 +176,38 @@ namespace CuteDefense.Chapter1
                 operations[i].onClick.AddListener(() => OperateMechanism(index));
             }
         }
+        public void OpenBattleSettings()
+        {
+            if (settled) return;
+            SetBattlePaused(true);
+            battleSettings.SetActive(true);
+        }
+        public void ResumeBattle()
+        {
+            if (settled) return;
+            battleSettings.SetActive(false);
+            SetBattlePaused(false);
+        }
+        public void RestartFromSettings()
+        {
+            ResumeBattle();
+            Chapter1Progress.Restart();
+        }
+        public void ReturnFromSettings()
+        {
+            ResumeBattle();
+            Chapter1Progress.Menu();
+        }
+        public void QuitFromSettings() => Application.Quit();
+        void SetBattlePaused(bool paused)
+        {
+            if (settled) return;
+            Time.timeScale = paused ? 0 : 1;
+            if (paused && towerUpgrade != null) towerUpgrade.CloseUpgradeMenu();
+            pause.gameObject.SetActive(!paused);
+            resumeButton.gameObject.SetActive(paused);
+            GameEvents.Instance?.MenuDisplay(paused);
+        }
         void Update()
         {
             if (mainMenu || StatusManager.Current == null || LevelContext.Current == null) return;
@@ -133,6 +217,7 @@ namespace CuteDefense.Chapter1
             if (finished && !settled)
             {
                 settled = true;
+                if (towerUpgrade != null) towerUpgrade.CloseUpgradeMenu();
                 if (manager.Phase == LevelPhase.Won && !CompactSample) Chapter1Progress.Complete(levelIndex);
                 if (settlementPanel != null)
                 {
@@ -142,19 +227,26 @@ namespace CuteDefense.Chapter1
                     foreach (var panel in battleOnlyPanels) panel.SetActive(false);
                     settlementPanel.SetActive(true);
                 }
+                if (battleHud != null) battleHud.SetActive(false);
+                if (legacyStatusStrip != null) legacyStatusStrip.SetActive(true);
                 Time.timeScale = 0;
             }
             string phase = manager.Phase == LevelPhase.Preparing ? "准备" : manager.Phase == LevelPhase.Combat ? "战斗" : manager.Phase == LevelPhase.Won ? "胜利" : "失败";
             status.text = $"{phase} · 第{LevelStatus.Round}/{LevelStatus.TotalRound}波 · 金币 {LevelStatus.Money} · 生命 {LevelStatus.Lives}/{LevelContext.Current.Config.StartLives}" +
                 (manager.Phase == LevelPhase.Preparing ? (manager.PreparationRemaining > 0 ? $" · 最短准备剩余 {manager.PreparationRemaining:0.0}s" : manager.CanStartRound ? " · 可手动开波" : (CompactSample ? " · 先选教学档位并等待桥恢复" : " · 等待出兵器就绪")) : "") +
                 (Time.timeScale == 0 && !finished ? " · 已暂停" : "") +
-                (finished ? (manager.Phase == LevelPhase.Won && levelIndex < 5 && !CompactSample ? " · 可下一关/重开/返回" : " · 可重开或返回") : CompactSample ? " · 塔固定，仅操作机关" : LevelStatus.CanRefund ? " · 可升级/全额退款" : " · 可升级/不可退款");
+                (finished ? (manager.Phase == LevelPhase.Won && levelIndex < 5 && !CompactSample ? " · 可下一关/重开/返回" : " · 可重开或返回") : CompactSample && towerUpgrade == null ? " · 塔固定，仅操作机关" : LevelStatus.CanRefund ? " · 可升级/全额退款" : " · 可升级/不可退款");
             startWave.interactable = manager.CanStartRound && Time.timeScale > 0;
             pause.interactable = !finished;
-            if (!finished) pause.GetComponentInChildren<Text>().text = Time.timeScale == 0 ? "继续" : "暂停";
+            if (waveButtonLabel != null)
+            {
+                var caption = manager.PreparationRemaining > 0 ? Mathf.CeilToInt(manager.PreparationRemaining) + "s" : waveButtonCaption;
+                if (waveButtonLabel.text != caption) waveButtonLabel.text = caption;
+            }
+            else if (!finished) pause.GetComponentInChildren<Text>().text = Time.timeScale == 0 ? "继续" : "暂停";
             next.gameObject.SetActive(!CompactSample && manager.Phase == LevelPhase.Won && levelIndex < 5);
             if (settlementPanel == null)
-                result.text = !finished ? "" : manager.Phase == LevelPhase.Lost ? "基地失守 · 重开本关或返回选关" : CompactSample ? "1-1样板完成，可重开/返回" : levelIndex == 5 ? "第一章完成！五关全部通关 · 返回选关可重玩" : "本关胜利 · 已解锁下一关";
+                result.text = !finished ? "" : manager.Phase == LevelPhase.Lost ? "基地失守 · 重开本关或返回选关" : CompactSample ? "1-1样板完成，可重开/返回" : levelIndex == Chapter1Progress.LevelCount ? "本关胜利 · 可返回选关" : "本关胜利 · 可前往下一关";
             var waves = LevelContext.Current.definition.waves.rounds;
             var text = new StringBuilder();
             if (LevelStatus.Round < waves.Length)
@@ -171,7 +263,7 @@ namespace CuteDefense.Chapter1
             }
             else text.Append(finished ? "全部波次结束" : "最后一波 · 清空场上敌人才能胜利");
             preview.text = text.ToString();
-            for (int i = 0; !CompactSample && i < towers.Length; i++)
+            for (int i = 0; towerUpgrade == null && !CompactSample && i < towers.Length; i++)
             {
                 var tower = towers[i];
                 if (tower.Config == null) continue;

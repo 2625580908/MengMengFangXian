@@ -479,7 +479,7 @@ public static class Chapter1PlaythroughChecks
         }
         else
         {
-            Require(!ui.next.gameObject.activeSelf && ui.result.text.Contains("第一章完成") && Chapter1Progress.Completed == 5, "Final chapter UI did not finish/hide next");
+            Require(!ui.next.gameObject.activeSelf && ui.result.text.Contains("本关胜利") && Chapter1Progress.Completed == 5, "Final chapter UI did not finish/hide next");
             Detach(); report.stage = "FinalNoLoop"; finalFrame = Time.frameCount;
             Click(ui.next, "final-hidden-next-negative-probe", true); Save();
         }
@@ -503,7 +503,7 @@ public static class Chapter1PlaythroughChecks
         if (SceneManager.GetActiveScene().name != "START" || Time.timeSinceLevelLoad < .08f) return;
         var menu = Object.FindObjectsByType<Chapter1UI>(FindObjectsSortMode.None).SingleOrDefault(x => x.mainMenu);
         if (menu == null) return;
-        Require(menu.levels.Length == 5 && menu.status.text.Contains("第一章已完成"), "Chapter-complete menu did not display five replayable levels");
+        Require(menu.levels.Length == 5 && menu.levels.All(button => button.interactable), "Chapter menu did not display five playable levels");
         report.returnedToCompletedMenu = true; Record("chapter-menu", menu.status.text); RestorePrefs();
         if (report.lossRestartReset) Evaluate();
         else RequestFixture(5, "loss-probe", "natural-loss-probe-direct-fixture");

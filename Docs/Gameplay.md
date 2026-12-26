@@ -20,7 +20,7 @@
 | 参赛原型 | [Level_4.unity](../Assets/_Game/Scenes/Level_4.unity)，五个固定动物塔、三个二态机关、17 条有向路段。 |
 | 实际配置 | 场景 `LevelContext.definition` → [Level4OriginalBalance/Level.asset](../Assets/_Game/Data/Level4OriginalBalance/Level.asset)，ID 为 `level4.original.level`。不是旧 `Level4Demo` 或 `Level4Strategy` 配置。 |
 | 资产关系 | Level → Rules、Waves、Deployment、Presentation；Deployment → 五个塔定义及 Slide/Rotor 定义。见 [LevelContext.Initialize/ApplyScene](../Assets/_Game/Scripts/Runtime/LevelContext.cs#L32)。 |
-| 其他现有场景 | `Chapter1_1` 至 `Chapter1_5` 和旧样板仍在仓库。它们不共享全部森林水庭规则，也不因出现在构建列表中就表示符合最新关卡设计。 |
+| 第一章 | `Chapter1_1` 至 `Chapter1_5` 使用森林水庭同款战斗 HUD。点击防御动物打开该塔的升级面板，确认后扣金币；1-1 也可升级，且保留原机关教学与开波条件。 |
 
 玩家主要通过机关改变敌人的路线与火力暴露时间。动物塔驻地固定，自动选敌和攻击；可以升级/准备期退一级，不能自由建塔、移动塔位或更换塔种。自由移动、旋转、缩放的是整张空间棋盘。
 
@@ -123,7 +123,7 @@
 |---|---|
 | M1 转桥 | 默认容量 6 单位；存在桥面占用或入口预约时拒转。成功转动 `.6s`，结束后冷却 4s；运动/冷却时也拒绝新入桥。M1 支持固定入口预留，进入桥面时由预留转占用，尾部离桥后释放。 |
 | M5 暂存/放行 | 默认容量 4 单位；首个进入者启动 2s 截止，截止自动开始放行，也可在有敌人时提前点击放行。按进入顺序 FIFO，首个最早在进入 `.1s` 后离开，后续至少间隔 `.1s`；全部实际离开后冷却 8s。释放中拒绝新的入场。 |
-| 紧凑 1-1 样板 | `compactChoiceSample` 可以指定较小 sampleCapacity/初始 M1 档位；不可进入时在入口等待并重读玩家当前选择，不自动走旧固定旁路；包含独立的教学/禁升级开关。 |
+| 紧凑 1-1 样板 | `compactChoiceSample` 可以指定较小 sampleCapacity/初始 M1 档位；不可进入时在入口等待并重读玩家当前选择，不自动走旧固定旁路。现行 1-1 开放塔升级；历史样板默认仍可限制升级。 |
 | 历史通用 ChapterOne 路线 | 需要显式设计可用固定旁路；不满足容量/控制条件时可能选择该旁路。不是引擎凭空生成第三条路。拥有身体间距/汇流预约，与当前 Level4 独立行走分支不同。 |
 
 这些历史分支不能作为未经确认的新关卡规则。用户已允许现行原型带敌操作机关；若新布局想使用暂存、容量或拒转，应先明确它服务什么玩家决策，再由主 Agent 确认规则与接线，不能因某个类已存在就自动加入需求。

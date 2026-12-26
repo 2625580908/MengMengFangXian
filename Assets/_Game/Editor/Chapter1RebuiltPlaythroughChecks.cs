@@ -317,14 +317,25 @@ public static class Chapter1RebuiltPlaythroughChecks
         Require(index >= 0, "Strategy refers to a missing tower: " + id);
         var tower = ui.towers[index];
         int before = tower.Level, money = LevelStatus.Money, cost = tower.UpgradeCost;
-        Click(ui.upgrades[index], "upgrade", false, id + " cost=" + cost);
+        Click(TowerAction(index, false), "upgrade", false, id + " cost=" + cost);
         Require(tower.Level == before + 1 && LevelStatus.Money == money - cost, "UI upgrade did not charge the actual cost: " + id);
     }
     static void Refund(TowerSlotBinding tower)
     {
         int index = Array.IndexOf(ui.towers, tower), before = tower.Level, money = LevelStatus.Money, refund = tower.Refund;
-        Click(ui.refunds[index], "refund", false, tower.slotId + " paid=" + refund);
+        Click(TowerAction(index, true), "refund", false, tower.slotId + " paid=" + refund);
         Require(tower.Level == before - 1 && LevelStatus.Money == money + refund, "UI refund failed actual principal accounting: " + tower.slotId);
+    }
+    static Button TowerAction(int index, bool refund, bool select = true)
+    {
+        var menu = ui.TowerUpgrade;
+        if (menu == null) return refund ? ui.refunds[index] : ui.upgrades[index];
+        if (select)
+        {
+            Physics.SyncTransforms();
+            Require(SelectHit(ui.towers[index], ui.SelectFromWorldHit) && menu.SelectedTower == ui.towers[index], "Could not open selected tower panel");
+        }
+        return (refund ? menu.DowngradeButtonUI : menu.UpgradeButtonUI).GetComponent<Button>();
     }
     static bool RouteB(int index, SpawnGroup group)
     {
@@ -363,7 +374,7 @@ public static class Chapter1RebuiltPlaythroughChecks
             for (int i = 0; i < ui.towers.Length; i++)
             {
                 int before = ui.towers[i].Level;
-                Click(ui.refunds[i], "paused-combat-refund-negative-probe", true, ui.towers[i].slotId);
+                Click(TowerAction(i, true, false), "paused-combat-refund-negative-probe", true, ui.towers[i].slotId);
                 Require(ui.towers[i].Level == before && LevelStatus.Money == money, "Paused combat accepted a refund");
             }
             int round = LevelStatus.Round;
@@ -378,7 +389,7 @@ public static class Chapter1RebuiltPlaythroughChecks
             int[] before = ui.towers.Select(x => x.Level).ToArray();
             Require(!manager.CanStartRound && !LevelStatus.CanRefund, "All spawners finished but living enemies were treated as preparation");
             Click(ui.startWave, "all-out-live-enemies-start-negative-probe", true);
-            for (int i = 0; i < ui.towers.Length; i++) Click(ui.refunds[i], "all-out-live-enemies-refund-negative-probe", true);
+            for (int i = 0; i < ui.towers.Length; i++) Click(TowerAction(i, true, false), "all-out-live-enemies-refund-negative-probe", true);
             Require(manager.Phase == LevelPhase.Combat && LevelStatus.Round == round && LevelStatus.Money == money && before.SequenceEqual(ui.towers.Select(x => x.Level)), "Uncleared all-out round accepted start or refund");
             level.allOutEnemiesRemainGuarded = true;
             Record("all-out-still-combat", "Actual spawners all finished, living enemies=" + LevelStatus.EnemyBaseList.Count);
@@ -599,7 +610,7 @@ public static class Chapter1RebuiltPlaythroughChecks
             int money = LevelStatus.Money, round = LevelStatus.Round;
             int[] levels = ui.towers.Select(x => x.Level).ToArray();
             Click(ui.startWave, "terminal-start-negative-probe", true);
-            for (int i = 0; i < ui.towers.Length; i++) { Click(ui.upgrades[i], "terminal-upgrade-negative-probe", true); Click(ui.refunds[i], "terminal-refund-negative-probe", true); }
+            for (int i = 0; i < ui.towers.Length; i++) { Click(TowerAction(i, false, false), "terminal-upgrade-negative-probe", true); Click(TowerAction(i, true, false), "terminal-refund-negative-probe", true); }
             Require(!LevelStatus.CanUpgrade && !LevelStatus.CanRefund && !manager.CanStartRound && money == LevelStatus.Money && round == LevelStatus.Round && levels.SequenceEqual(ui.towers.Select(x => x.Level)), "Terminal UI handlers accepted spending/refund/new wave");
             Record("level-" + level.outcome, "Actual phase; no victory was injected. " + (level.outcome == "Lost" ? "Candidate strategy failed; retained as balance evidence." : ""));
         }
@@ -630,7 +641,7 @@ public static class Chapter1RebuiltPlaythroughChecks
         }
         else
         {
-            Require(!ui.next.gameObject.activeSelf && ui.result.text.Contains("第一章完成") && Chapter1Progress.Completed == 5, "Final chapter UI did not finish/hide next");
+            Require(!ui.next.gameObject.activeSelf && ui.result.text.Contains("本关胜利") && Chapter1Progress.Completed == 5, "Final chapter UI did not finish/hide next");
             Detach(); report.stage = "FinalNoLoop"; finalFrame = Time.frameCount;
             Click(ui.next, "final-hidden-next-negative-probe", true); Save();
         }
@@ -654,7 +665,7 @@ public static class Chapter1RebuiltPlaythroughChecks
         if (SceneManager.GetActiveScene().name != "START" || Time.timeSinceLevelLoad < .08f) return;
         var menu = Object.FindObjectsByType<Chapter1UI>(FindObjectsSortMode.None).SingleOrDefault(x => x.mainMenu);
         if (menu == null) return;
-        Require(menu.levels.Length == 5 && menu.status.text.Contains("第一章已完成"), "Chapter-complete menu did not display five replayable levels");
+        Require(menu.levels.Length == 5 && menu.levels.All(button => button.interactable), "Chapter menu did not display five playable levels");
         report.returnedToCompletedMenu = true; Record("chapter-menu", menu.status.text); RestorePrefs();
         if (report.lossRestartReset) Evaluate();
         else RequestFixture(5, "loss-probe", "natural-loss-probe-direct-fixture");
