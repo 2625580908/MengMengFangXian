@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 // Explicit authoring of this single demo. No menu, automatic invocation, or shared source-art edits.
 public static class Level4StrategySetup
 {
-    public const string ScenePath = "Assets/_Game/Scenes/Level_4.unity";
+    public const string ScenePath = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
     public const string SourcePath = "Assets/_Development/Level4StrategySource/Level_4_Original.unity";
     public const string ArtPath = "Assets/_Game/Art/Environment/CH01_Forest/Level4Strategy";
     const string LevelPath = "Assets/_Game/Data/Level4Strategy/Level.asset";

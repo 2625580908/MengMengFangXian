@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 public static class OriginalLevel4Scene
 {
     public const string Original = "Assets/_Development/Level4StrategySource/Level_4_Original.unity";
-    public const string Current = "Assets/_Game/Scenes/Level_4.unity";
+    public const string Current = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
     const string LevelPath = "Assets/_Game/Data/Level4OriginalBalance/Level.asset";
     static string Folder => Path.GetFullPath(Path.Combine(Application.dataPath,"../../SetupEvidence/level4-independent-movement-20261105"));
     public static void Setup() { OriginalLevel4Data.Build(); RestoreOriginal(); }

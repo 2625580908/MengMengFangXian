@@ -54,7 +54,7 @@ MonoBehaviour:
       spawnPointId: spawn.entry
       count: 8
       startAtSeconds: 0
-      gapSeconds: 0.2
+      gapSeconds: 0.6
   - id: level4.original.wave.4
     displayName: "\u7B2C4\u6CE2"
     purpose: "\u98CE\u3001\u51B0\u3001\u98CE\u4F9D\u6B21\u5230\u6765\uFF1B\u4E0A\u5C42\u8F6C\u6865\u897F\u4FA7\u51B0\u7EBF\u3001\u4E1C\u4FA7\u706B\u8DEF\u3001\u518D\u56DE\u51B0\u7EBF\uFF0C\u7559\u51FA\u89C2\u5BDF\u548C\u5207\u6362\u7684\u65F6\u95F4\u3002"
@@ -117,7 +117,7 @@ MonoBehaviour:
       spawnPointId: spawn.entry
       count: 10
       startAtSeconds: 0
-      gapSeconds: 0.12
+      gapSeconds: 0.6
   - id: level4.original.wave.7
     displayName: "\u7B2C7\u6CE2"
     purpose: "\u539A\u98CE\u5175\u3001\u539A\u6C34\u7FA4\u3001\u539A\u51B0\u58F3\u5206\u6BB5\u51FA\u73B0\uFF1B\u6309\u98CE\u8D70\u51B0\u3001\u6C34\u51B0\u8D70\u706B\u8C03\u6574\u4E0A\u5C42\uFF0C\u4E0D\u8BA9\u51FA\u602A\u540C\u65F6\u6DF7\u6210\u4E00\u56E2\u3002"

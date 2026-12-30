@@ -15,12 +15,15 @@ public sealed class TabletopMechanism : MonoBehaviour
     public ChapterOneMechanismState ChapterState { get; private set; }
     TabletopRouteGraph chapterGraph;
     bool chapterInitialized;
+    bool immediateChapterControls;
+    float gatePulseUntil, gateLift;
     float exitBlockedAt = float.NegativeInfinity;
     public int OccupiedUnits => ChapterState != null ? ChapterState.OccupiedUnits : 0;
     public int ReservedUnits => ChapterState != null ? ChapterState.ReservedUnits : 0;
     public int OccupantCount => ChapterState != null ? ChapterState.OccupantCount : 0;
     public int Capacity => ChapterState != null ? ChapterState.Capacity : 0;
-    public bool IsMoving => ChapterState != null ? ChapterState.Moving : moving;
+    public bool IsMoving => ChapterState != null ? ChapterState.Moving || (immediateChapterControls &&
+        chapterOneKind == ChapterOneMechanismKind.M5 && !ChapterState.Releasing && (gateLift > 0 || Time.time < gatePulseUntil)) : moving;
     public bool IsReleasing => ChapterState != null && ChapterState.Releasing;
     public bool Alternate => ChapterState != null ? ChapterState.Alternate : alternate;
     public float HoldDeadline => ChapterState != null ? ChapterState.Deadline : 0;
@@ -34,6 +37,7 @@ public sealed class TabletopMechanism : MonoBehaviour
         if (chapterInitialized) return;
         if (!graph.chapterOneRules || chapterOneKind == ChapterOneMechanismKind.Legacy) return;
         chapterGraph = graph; chapterInitialized = true;
+        immediateChapterControls = GetComponentInParent<TabletopLevel>()?.ImmediateChapterMechanisms == true;
         initialPosition = transform.localPosition; initialRotation = transform.localRotation;
         ChapterState = NewChapterState();
         if (ChapterState.Alternate) transform.localRotation = initialRotation * Quaternion.AngleAxis(endpointTurnDegrees, Vector3.up);
@@ -41,7 +45,7 @@ public sealed class TabletopMechanism : MonoBehaviour
         graph.Complete(id, ChapterState.Alternate);
     }
     ChapterOneMechanismState NewChapterState() => new ChapterOneMechanismState(chapterOneKind,
-        chapterGraph.compactChoiceSample ? sampleCapacity : 0, chapterGraph.compactChoiceSample && initialAlternate);
+        chapterGraph.compactChoiceSample ? sampleCapacity : 0, chapterGraph.compactChoiceSample && initialAlternate, !immediateChapterControls);
     public MechanismRejection EntryRejection(int units, float now)
     {
         TickChapterOne(now);
@@ -63,22 +67,37 @@ public sealed class TabletopMechanism : MonoBehaviour
     public void Leave(int token, float now) { ChapterState?.Leave(token, now); }
     public bool TryActivate(float now)
     {
-        if (chapterGraph.compactChoiceSample && (Time.timeScale <= 0 || LevelStatus.Die ||
+        if ((chapterGraph.compactChoiceSample || immediateChapterControls) && (Time.timeScale <= 0 || LevelStatus.Die ||
             (StatusManager.Current != null && (StatusManager.Current.Phase == LevelPhase.Won || StatusManager.Current.Phase == LevelPhase.Lost))))
         { LastOperationRejection = MechanismRejection.Inactive; return false; }
         TickChapterOne(now);
+        if (immediateChapterControls && chapterOneKind == ChapterOneMechanismKind.M5 && OccupantCount == 0)
+        {
+            if (IsMoving) { LastOperationRejection = MechanismRejection.Moving; return false; }
+            LastOperationRejection = MechanismRejection.None;
+            SuccessfulOperations++;
+            PlayChapterMotion(now);
+            return true;
+        }
         bool accepted = chapterOneKind == ChapterOneMechanismKind.M5 ? ChapterState.TryRelease(now) : ChapterState.TrySwitch(now);
         LastOperationRejection = ChapterState.LastRejection;
         if (accepted) SuccessfulOperations++;
         if (accepted && chapterOneKind == ChapterOneMechanismKind.M1) chapterGraph.Begin(id);
-        if (accepted && AudioManager.Instance != null && !string.IsNullOrEmpty(sound)) AudioManager.Instance.PlaySFX(sound);
+        if (accepted) PlayChapterMotion(now);
         return accepted;
+    }
+    void PlayChapterMotion(float now)
+    {
+        if (immediateChapterControls && chapterOneKind == ChapterOneMechanismKind.M5) gatePulseUntil = now + .24f;
+        if (!string.IsNullOrEmpty(sound)) AudioManager.Instance?.PlaySFX(sound);
     }
     public void TickChapterOne(float now)
     {
         if (ChapterState == null) return;
         bool wasMoving = ChapterState.Moving;
+        bool wasReleasing = ChapterState.Releasing;
         ChapterState.Tick(now);
+        if (!wasReleasing && ChapterState.Releasing) PlayChapterMotion(now);
         if (chapterOneKind == ChapterOneMechanismKind.M1 && (wasMoving || ChapterState.Moving))
         {
             Quaternion other = initialRotation * Quaternion.AngleAxis(endpointTurnDegrees, Vector3.up);
@@ -88,10 +107,19 @@ public sealed class TabletopMechanism : MonoBehaviour
             if (wasMoving && !ChapterState.Moving) chapterGraph.Complete(id, ChapterState.Alternate);
         }
     }
-    void Update() { TickChapterOne(Time.time); }
+    void Update()
+    {
+        TickChapterOne(Time.time);
+        if (!immediateChapterControls || chapterOneKind != ChapterOneMechanismKind.M5) return;
+        float nextLift = Mathf.MoveTowards(gateLift, IsReleasing || Time.time < gatePulseUntil ? .45f : 0f, 3f * Time.deltaTime);
+        if (nextLift == gateLift) return;
+        gateLift = nextLift;
+        transform.localPosition = initialPosition + Vector3.up * gateLift;
+    }
     void OnDisable()
     {
         if (!chapterInitialized) return;
+        gatePulseUntil = gateLift = 0;
         transform.localPosition = initialPosition; transform.localRotation = initialRotation;
         ChapterState = NewChapterState(); SuccessfulOperations = 0;
         if (ChapterState.Alternate) transform.localRotation = initialRotation * Quaternion.AngleAxis(endpointTurnDegrees, Vector3.up);
@@ -121,8 +149,30 @@ public sealed class TabletopMechanism : MonoBehaviour
             initialPosition = transform.localPosition;
             initialRotation = transform.localRotation;
         }
+        if (chapterGraph == null)
+        {
+            var level = GetComponentInParent<TabletopLevel>();
+            if (level != null && level.ImmediateChapterMechanisms && chapterOneKind == ChapterOneMechanismKind.Legacy && id is 0 or 1)
+            {
+                chapterGraph = level.Graph;
+                immediateChapterControls = true;
+            }
+        }
         if (TabletopLevel.Instance != null) InitializeChapterOne(TabletopLevel.Instance.Graph);
+        if (immediateChapterControls) BindVisibleHitSurfaces();
         if (GameEvents.Instance != null) GameEvents.Instance.OnSwitchPath += Activate;
+    }
+    void BindVisibleHitSurfaces()
+    {
+        var target = GetComponent<TabletopTarget>();
+        if (target?.renderers == null) return;
+        foreach (var surface in target.renderers)
+        {
+            if (surface == null || surface.GetComponent<MeshFilter>()?.sharedMesh == null) continue;
+            if (surface.GetComponent<Collider>() == null) surface.gameObject.AddComponent<MeshCollider>();
+            if (!surface.TryGetComponent<TabletopHitProxy>(out var proxy)) proxy = surface.gameObject.AddComponent<TabletopHitProxy>();
+            proxy.target = target;
+        }
     }
     void OnDestroy() { if (GameEvents.Instance != null) GameEvents.Instance.OnSwitchPath -= Activate; }
     public void Activate(int selectedId)
@@ -139,6 +189,13 @@ public sealed class TabletopMechanism : MonoBehaviour
             return;
         }
         if (ChapterState != null) { TryActivate(Time.time); return; }
+        if (immediateChapterControls)
+        {
+            if (Time.timeScale <= 0 || LevelStatus.Die ||
+                StatusManager.Current != null && (StatusManager.Current.Phase == LevelPhase.Won || StatusManager.Current.Phase == LevelPhase.Lost)) return;
+            if (moving) return;
+            SuccessfulOperations++;
+        }
         if (moving || RemainingCooldown > 0) return;
         moving = true;
         readyAt = Time.time + animationSeconds + cooldownSeconds;

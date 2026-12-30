@@ -42,7 +42,7 @@ namespace CuteDefense.Runtime
             var context=GetComponentInParent<LevelContext>();
             if(context==null || context.definition==null || context.definition.deployment==null) return null;
             foreach(var assignment in context.definition.deployment.towers)
-                if(assignment.slotId==slotId && assignment.tower.definition!=null) return new ResolvedTower(assignment.tower);
+                if(assignment.slotId==slotId && assignment.tower.definition!=null) return new ResolvedTower(assignment.tower,TowerUpgradePricing.Load());
             return null;
         }
         public int PreviewLevel()

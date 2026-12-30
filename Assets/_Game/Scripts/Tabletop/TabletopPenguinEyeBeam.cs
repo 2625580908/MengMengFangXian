@@ -4,6 +4,7 @@ public sealed class TabletopPenguinEyeBeam : MonoBehaviour
 {
     public Transform firstPenguin;
     public Transform secondPenguin;
+    public Transform firstEmitter, secondEmitter;
     public Material beamMaterial;
     public Material waveMaterial;
     public Vector3 firstEye = new Vector3(.20f, .69f, -.12f);
@@ -17,8 +18,8 @@ public sealed class TabletopPenguinEyeBeam : MonoBehaviour
     readonly LineRenderer[] waves = new LineRenderer[2];
     readonly LineRenderer[] rings = new LineRenderer[2];
     TurretLazer laser;
-    public Vector3 FirstEyeCenter => firstPenguin.TransformPoint((firstEye+secondEye)*.5f);
-    public Vector3 SecondEyeCenter => secondPenguin.TransformPoint(-(firstEye+secondEye)*.5f+Vector3.up*(firstEye.y+secondEye.y));
+    public Vector3 FirstEyeCenter => firstEmitter ? firstEmitter.position : firstPenguin.TransformPoint((firstEye+secondEye)*.5f);
+    public Vector3 SecondEyeCenter => secondEmitter ? secondEmitter.position : secondPenguin.TransformPoint(-(firstEye+secondEye)*.5f+Vector3.up*(firstEye.y+secondEye.y));
 
     void Awake()
     {
@@ -85,6 +86,11 @@ public sealed class TabletopPenguinEyeBeam : MonoBehaviour
             Vector3 start = firstPenguin.TransformPoint(beam == 0 ? firstEye : secondEye);
             Vector3 pairedEye = beam == 0 ? secondEye : firstEye;
             Vector3 end = secondPenguin.TransformPoint(new Vector3(-pairedEye.x, pairedEye.y, -pairedEye.z));
+            if(firstEmitter && secondEmitter)
+            {
+                var offset=Vector3.Cross(up,(SecondEyeCenter-FirstEyeCenter).normalized)*(.065f*(beam==0?-1f:1f));
+                start=FirstEyeCenter+offset;end=SecondEyeCenter+offset;
+            }
             if(chapter)
             {
                 // Both visible cores follow the exact fixed round axis used by damage.

@@ -36,7 +36,7 @@ python3 Tools/Handoff/verify_checkout.py
 
 固定运行栈：Rokid OpenXR **3.0.3**、Unity OpenXR 1.18.0、AR Foundation 6.6.2、XR Hands 1.9.0、XRI 3.6.0、Input System 1.20.0。Rokid归档及有本地补丁的嵌入包随Git LFS/源码提供，保留当前版本；Unity官方registry依赖仍需网络或缓存。
 
-入口是 `Assets/_Game/Scenes/START.unity`，选择 **参赛演示·森林水庭** 加载 `Level_4.unity`；当前实际数据在 `Assets/_Game/Data/Level4OriginalBalance/`。其它章节和历史白盒仍保留，不能据此认为它们已通过本轮Rokid与设计验收。
+入口是 `Assets/_Game/Scenes/START.unity`：先选章节，再选关卡。第一章「云桥水庭」开放 [1-1 至 1-4](Docs/Levels/Chapter2/Layout.md)，第二章「森林遗迹」开放 2-1 至 2-4。其中 **2-2 森林水庭**加载 [`PlayableLevels/Level_4.unity`](Assets/_Game/Scenes/PlayableLevels/Level_4.unity)，实际数据在 `Assets/_Game/Data/Level4OriginalBalance/`。第三章仍锁定。旧 `Chapter1_2`、`Chapter1_5` 保留供独立测试。
 
 ## 当前原型与制作顺序
 

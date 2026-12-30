@@ -29,6 +29,8 @@ public sealed class TabletopRouteGraph : MonoBehaviour
         public int lane;
         // Reserve the downstream M1 before traversing its fixed approach; the bridge itself owns occupancy.
         public int admissionMechanism = -1;
+        // Fixed transfer deck meets one or both moving slopes; bit i refers to slider i.
+        public int slideLinks;
     }
     public Road[] roads;
     public bool chapterOneRules;
@@ -243,12 +245,18 @@ public sealed class TabletopRouteGraph : MonoBehaviour
             throw new InvalidOperationException("First-chapter junction requires an available fixed bypass: " + road.name);
         return selected;
     }
-    public bool CanPlace(EnemyPathFollower follower, int road, float distance)
+    public bool CanPlace(EnemyPathFollower follower, int road, float distance, bool crossingSlideSeam = false)
     {
         var point = Sample(road, distance);
         foreach (var other in followers)
+        {
+            // A shortening transfer can compress the queue. Let its front step off the
+            // seam so the followers behind it have room to separate again.
+            if (crossingSlideSeam && other != null && other.RoadIndex == follower.RoadIndex && other.Distance < follower.Distance)
+                continue;
             if (other != follower && other.IsOnRoad && roads[other.RoadIndex].lane == roads[road].lane && other.FloorId == follower.FloorId &&
                 Vector3.Distance(point, Sample(other.RoadIndex, other.Distance)) / TabletopLevel.UnitScale < follower.BodyRadius + other.BodyRadius + .05f - ContactTolerance) return false;
+        }
         return true;
     }
     // ponytail: scan active enemies for the MVP; add spatial buckets only if profiling larger waves requires them.
@@ -303,12 +311,18 @@ public sealed class TabletopRouteGraph : MonoBehaviour
     public int Revision { get; private set; }
     public bool State(int id) => states.TryGetValue(id, out bool value) && value;
     public bool IsMoving(int id) => moving.Contains(id);
+    public bool SlideRoadMoving(int index)
+    {
+        var road = roads[index];
+        return ((road.slideLinks & 1) != 0 && IsMoving(0)) || ((road.slideLinks & 2) != 0 && IsMoving(1));
+    }
     public void Begin(int id) { moving.Add(id); Revision++; }
     public void Complete(int id, bool alternate) { moving.Remove(id); states[id] = alternate; Revision++; }
     public bool Available(int index)
     {
         Road road = roads[index];
-        return !IsMoving(road.mechanism) && (road.condition < 0 || State(road.condition) == road.alternate) && (road.condition2 < 0 || State(road.condition2) == road.alternate2);
+        // Slider routes stay reachable during motion; enemies wait at the physical seam instead.
+        return (road.slideLinks != 0 || !IsMoving(road.mechanism)) && (road.condition < 0 || State(road.condition) == road.alternate) && (road.condition2 < 0 || State(road.condition2) == road.alternate2);
     }
     public float Length(int index)
     {

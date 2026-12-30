@@ -2,7 +2,7 @@
 
 本仓库本身就是 Unity 工程根目录：`Assets/`、`Packages/`、`ProjectSettings/` 与本文件所在的 `Docs/` 同级。不要另建一个空 Unity 工程再导入这些文件，也不要把旧的外部制作目录作为工程根。
 
-当前可复用原型是 `Assets/_Game/Scenes/Level_4.unity` 的“参赛演示·森林水庭”，从 `Assets/_Game/Scenes/START.unity` 菜单进入。其战斗数据是 `Assets/_Game/Data/Level4OriginalBalance/` 的容易版。其它已启用章节场景是既有实现，不代表已经通过相同的关卡设计或 Rokid 体验验收。
+当前可复用原型是 `Assets/_Game/Scenes/PlayableLevels/Level_4.unity` 的森林水庭，从 `Assets/_Game/Scenes/START.unity` 菜单的第二章 2-2 进入。其战斗数据是 `Assets/_Game/Data/Level4OriginalBalance/` 的容易版。其它已启用章节场景是既有实现，不代表已经通过相同的关卡设计或 Rokid 体验验收。
 
 ## 1. 先建立共同上下文
 

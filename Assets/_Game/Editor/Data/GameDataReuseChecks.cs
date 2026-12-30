@@ -12,7 +12,7 @@ namespace CuteDefense.EditorData
 {
     public static class GameDataReuseChecks
     {
-        const string MainScene="Assets/_Game/Scenes/Level_4.unity";
+        const string MainScene="Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
         const string CopyScene="Assets/_Development/LegacyData/Level4/DataReuse_中文名称验证.unity";
         static void Check(bool ok,string message) { if(!ok) throw new Exception(message); }
         public static void Prepare()

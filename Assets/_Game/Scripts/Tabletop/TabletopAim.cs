@@ -48,11 +48,12 @@ public static class TabletopAim
         }
         if (result.target != null) return result;
         float bestOffset = float.PositiveInfinity, bestDistance = float.PositiveInfinity;
-        // Assist only explicitly authored mechanisms, never the whole board or decorative geometry.
+        // Assist authored controls and the chapter towers, never the whole board.
         foreach (var h in Physics.SphereCastAll(ray, .02f, MaxDistance, ~0, QueryTriggerInteraction.Collide))
         {
             var proxy = h.collider.GetComponent<TabletopHitProxy>();
-            if (proxy == null || proxy.target == null || proxy.target.id < 0 || !proxy.transform.IsChildOf(level.transform)) continue;
+            if (proxy == null || proxy.target == null || (proxy.target.id < 0 && !level.ChapterBoardControls) ||
+                !proxy.transform.IsChildOf(level.transform)) continue;
             float along = Vector3.Dot(h.point - ray.origin, ray.direction);
             float offset = Vector3.Distance(h.point, ray.GetPoint(along));
             if (!Visible(ray.origin, h.point, proxy.target, level)) continue;

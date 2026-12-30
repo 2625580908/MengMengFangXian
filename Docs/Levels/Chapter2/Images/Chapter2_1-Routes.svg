@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="960" height="500" fill="#14242d" rx="16"/>
+<text x="32" y="40" fill="#fff1d5" font-size="25">2-1  双路转桥 · 布局导航实测</text>
+<text x="34" y="84" fill="#d7e9ec" font-size="17">俯视  ·  X 向右，Z 向上</text>
+<text x="481" y="84" fill="#d7e9ec" font-size="17">高差剖面  ·  横轴为沿路累计距离，纵轴为高度</text>
+<rect x="32" y="103" width="409" height="321" rx="8" fill="#1b333b"/>
+<rect x="481" y="103" width="446" height="321" rx="8" fill="#1b333b"/>
+<polyline points="523.0,389.0 900.0,389.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="393" fill="#d7e9ec" font-size="11">-1.1</text>
+<polyline points="523.0,327.0 900.0,327.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="331" fill="#d7e9ec" font-size="11">-0.5</text>
+<polyline points="523.0,265.0 900.0,265.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="269" fill="#d7e9ec" font-size="11">0.1</text>
+<polyline points="523.0,203.0 900.0,203.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="207" fill="#d7e9ec" font-size="11">0.7</text>
+<polyline points="523.0,141.0 900.0,141.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="145" fill="#d7e9ec" font-size="11">1.2</text>
+<polyline points="293.5,391.0 291.2,339.3 289.6,337.7 237.1,332.8 235.5,331.2 235.5,287.3 237.1,285.7 275.6,282.5 277.3,280.9 277.3,253.2 276.6,188.7 275.0,187.1 198.1,182.2 196.5,180.6 194.7,127.0" fill="none" stroke="#f8ca77" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<polyline points="523.0,173.9 568.1,173.9 570.1,173.9 616.1,173.9 618.1,173.9 656.4,181.3 658.4,181.3 692.1,181.3 694.1,181.3 725.3,329.6 782.0,380.5 784.0,380.5 851.2,382.6 853.2,382.6 900.0,389.0" fill="none" stroke="#f8ca77" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<polyline points="293.5,391.0 291.2,339.3 289.6,337.7 237.1,332.8 235.5,331.2 230.6,188.7 229.0,187.1 198.1,182.2 196.5,180.6 194.7,127.0" fill="none" stroke="#67e7d9" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="523.0,173.9 568.1,173.9 570.1,173.9 616.1,173.9 618.1,173.9 745.3,373.1 747.7,382.6 774.9,382.6 776.9,382.6 823.8,389.0" fill="none" stroke="#67e7d9" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="174.4" cy="185.3" r="6" fill="#f7edd7" stroke="#14242d" stroke-width="1.5"/>
+<text x="181.42707692307692" y="180.32369230769228" fill="#d7e9ec" font-size="11">T1</text>
+<circle cx="297.6" cy="242.8" r="6" fill="#f7edd7" stroke="#14242d" stroke-width="1.5"/>
+<text x="304.5729230769231" y="237.8350769230769" fill="#d7e9ec" font-size="11">T2</text>
+<circle cx="277.1" cy="168.8" r="6" fill="#f7edd7" stroke="#14242d" stroke-width="1.5"/>
+<text x="284.10276923076924" y="163.75261538461538" fill="#d7e9ec" font-size="11">T3</text>
+<circle cx="200.7" cy="250.0" r="6" fill="#f7edd7" stroke="#14242d" stroke-width="1.5"/>
+<text x="207.74584615384617" y="244.9833846153846" fill="#d7e9ec" font-size="11">T4</text>
+<circle cx="232.8" cy="283.8" r="7" fill="#ff865f" stroke="#14242d" stroke-width="1.5"/>
+<text x="240.75076923076924" y="275.7753846153846" fill="#d7e9ec" font-size="11">M1</text>
+<circle cx="293.5" cy="391.0" r="7" fill="#9af1aa" stroke="#14242d" stroke-width="1.5"/>
+<text x="303.5113846153846" y="397.0" fill="#bdf5c6" font-size="13">入口</text>
+<circle cx="194.7" cy="127.0" r="7" fill="#9af1aa" stroke="#14242d" stroke-width="1.5"/>
+<text x="204.73476923076925" y="133.0" fill="#bdf5c6" font-size="13">终点</text>
+<polyline points="35.0,451.0 57.0,451.0" fill="none" stroke="#67e7d9" stroke-width="3" stroke-linejoin="round"/>
+<text x="64" y="456" fill="#d7e9ec" font-size="14">A</text>
+<polyline points="135.0,451.0 157.0,451.0" fill="none" stroke="#f8ca77" stroke-width="3" stroke-linejoin="round"/>
+<text x="164" y="456" fill="#d7e9ec" font-size="14">B</text>
+<text x="485" y="456" fill="#d7e9ec" font-size="14">T 固定塔位   M 可动机关（初始位）</text>
+<text x="34" y="480" fill="#d7e9ec" font-size="13">线路取自 Unity 导航拐点；不代表最终正交道路中心线。</text>
+</svg>

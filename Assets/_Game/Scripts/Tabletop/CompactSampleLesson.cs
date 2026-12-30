@@ -35,6 +35,10 @@ public sealed class CompactSampleLesson : MonoBehaviour
     public bool CanStartRound => mechanism != null && mechanism.SuccessfulOperations > 0 &&
         mechanism.Alternate == (LevelStatus.Round == 1) && !mechanism.IsMoving && mechanism.RemainingCooldown <= 0 &&
         mechanism.OccupiedUnits + mechanism.ReservedUnits == 0;
+    public bool CanSwitchDuringPreparation => mechanism != null && !mechanism.IsMoving &&
+        mechanism.RemainingCooldown <= 0 && mechanism.OccupiedUnits + mechanism.ReservedUnits == 0;
+    public string PreparationHint => !CanSwitchDuringPreparation
+        ? "等待转桥就绪" : LevelStatus.Round == 1 ? "切到 B 路" : "切到 A 路";
 
     public bool CanReleaseGroup(int roundIndex, int groupIndex, bool earlierGroupsOut, float now)
     {

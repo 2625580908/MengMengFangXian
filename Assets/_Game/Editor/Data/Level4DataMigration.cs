@@ -33,7 +33,7 @@ namespace CuteDefense.EditorData
         public static void Run()
         {
             var scene=EditorSceneManager.GetActiveScene();
-            if(EditorApplication.isPlaying||scene.isDirty||scene.path!="Assets/_Game/Scenes/Level_4.unity") throw new InvalidOperationException("请在已保存的 Level_4 编辑态执行");
+            if(EditorApplication.isPlaying||scene.isDirty||scene.path!="Assets/_Game/Scenes/PlayableLevels/Level_4.unity") throw new InvalidOperationException("请在已保存的 Level_4 编辑态执行");
             var table=UnityEngine.Object.FindAnyObjectByType<TabletopLevel>();
             if(table.GetComponent<LevelContext>()!=null||AssetDatabase.LoadMainAssetAtPath(LevelPath)!=null) throw new InvalidOperationException("已经迁移，禁止重复运行");
             var old=AssetDatabase.LoadAssetAtPath<Level4BalanceProfile>("Assets/_Game/Resources/Level4Balance.asset");

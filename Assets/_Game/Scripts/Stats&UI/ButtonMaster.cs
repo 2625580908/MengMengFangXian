@@ -23,9 +23,21 @@ public class ButtonMaster : MonoBehaviour
         GameEvents.Instance.OnWin += CallWinUI;
 
         if (LoseUI != null)
+        {
             LoseUI.SetActive(false);
+            if(gameObject.scene.name=="Level_4")
+                CuteDefense.Chapter1.ChapterSelectMenu.AddVictoryChoice(LoseUI,
+                    LoseUI.transform.Find("Restart (1)")?.GetComponent<UnityEngine.UI.Button>(),
+                    LoseUI.transform.Find("BackToMain (1)")?.GetComponent<UnityEngine.UI.Button>());
+        }
         if (WinUI != null)
+        {
             WinUI.SetActive(false);
+            if(gameObject.scene.name=="Level_4")
+                CuteDefense.Chapter1.ChapterSelectMenu.AddVictoryChoice(WinUI,
+                    WinUI.transform.Find("Next")?.GetComponent<UnityEngine.UI.Button>(),
+                    WinUI.transform.Find("BackToMain (2)")?.GetComponent<UnityEngine.UI.Button>());
+        }
 
         if (victoryParticle.Count > 0)
         {
@@ -51,6 +63,7 @@ public class ButtonMaster : MonoBehaviour
         {
             previewUI.SetActive(false);
             LoseUI.SetActive(true);
+            TabletopLevel.Instance?.PlaceSettlement(LoseUI);
         }
     }
     public void CallWinUI()
@@ -60,6 +73,7 @@ public class ButtonMaster : MonoBehaviour
         if (WinUI != null)
         {
             WinUI.SetActive(true);
+            TabletopLevel.Instance?.PlaceSettlement(WinUI);
         }
 
         if (victoryParticle.Count > 0)
@@ -84,6 +98,7 @@ public class ButtonMaster : MonoBehaviour
     }
     public void MainMenu()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene(0);
     }
     public void OnMenuOpen()

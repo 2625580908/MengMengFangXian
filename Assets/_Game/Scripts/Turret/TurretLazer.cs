@@ -29,12 +29,15 @@ public class TurretLazer : MonoBehaviour
     public GameObject LazerVFX;
     public Transform beacon_0;
     public Transform beacon_1;
+    public TabletopPenguinEyeBeam courtBeam;
     public float detectionRadius = 0.5f;
     private Vector3 detectDirection;
     private float maxDistance;
     public Animator myAnim;
     public Transform[] visibleAnimals;
     private Transform visibleTarget;
+    readonly Dictionary<EnemyBase,(int spawn,float next)> courtPulses=new();
+    readonly List<EnemyBase> courtTargets=new();
     public bool IsChapterPenguin => special==Chapter1TowerSpecial.Penguin;
     public bool TryGetChapterBeam(out Vector3 start,out Vector3 end)
     {
@@ -91,7 +94,7 @@ public class TurretLazer : MonoBehaviour
         */
 
         //checking
-        if(special!=Chapter1TowerSpecial.Penguin) InvokeRepeating(nameof(CallBurn), 0f, checkingRate);
+        if(special!=Chapter1TowerSpecial.Penguin) InvokeRepeating(nameof(CallBurn), 0f, courtBeam ? Mathf.Min(.05f,checkingRate) : checkingRate);
         //lazerLine.enabled = false;//remember to change it back to false
 
         //change terrain event
@@ -104,6 +107,7 @@ public class TurretLazer : MonoBehaviour
         chapterRound.Reset(); chapterRoundActive=false; chapterPulse=0;
         chapterRestUntil=nextChapterPulse=0;
         StopAllCoroutines();
+        courtPulses.Clear();courtTargets.Clear();
         StopFiring();
         if (dizzy) EndDizzy();
     }
@@ -209,8 +213,46 @@ public class TurretLazer : MonoBehaviour
 
     void CallBurn()
     {
+        if(courtBeam){TickCourtBeam();return;}
         if (CuteDefense.Runtime.LevelContext.Current != null) { TickLevel4Attack(); return; }
         StartCoroutine(BurnEnemy());
+    }
+
+    void TickCourtBeam()
+    {
+        var a=courtBeam.FirstEyeCenter;var b=courtBeam.SecondEyeCenter;
+        EnemyBase target=null;
+        // Court agents travel at road height; their legacy physics colliders range
+        // from a tiny sphere at the feet to one centred on the chest.
+        var axis=b-a;float span=axis.x*axis.x+axis.z*axis.z;
+        courtTargets.Clear();
+        foreach(var e in LevelStatus.EnemyBaseList)
+        {
+            if(!e||e.isdead||!e.isActiveAndEnabled)continue;
+            var p=e.transform.position;
+            float t=span>1e-6f?Mathf.Clamp01(((p.x-a.x)*axis.x+(p.z-a.z)*axis.z)/span):0;
+            var delta=p-(a+t*axis);
+            if(delta.x*delta.x+delta.z*delta.z>detectionRadius*detectionRadius ||
+                delta.y<-.85f || delta.y>detectionRadius)continue;
+            courtTargets.Add(e);
+            if(!target||e.remainingDistance<target.remainingDistance)target=e;
+        }
+        if(!target){StopFiring();return;}
+        visibleTarget=target.transform;
+        if(!inAnimation)
+        {
+            inAnimation=true;
+            if(myAnim)myAnim.SetBool("IsAttacking",true);
+        }
+        LazerVFX.SetActive(true);
+        if(!playingLoop && AudioManager.Instance){sfxID=AudioManager.Instance.PlaySFXLoop(lazerSFX);playingLoop=true;}
+        foreach(var e in courtTargets){
+            if(courtPulses.TryGetValue(e,out var pulse)&&pulse.spawn==e.SpawnVersion&&Time.time<pulse.next)continue;
+            if(e.TryGetComponent<IBurn>(out var burn)){
+                courtPulses[e]=(e.SpawnVersion,Time.time+checkingRate);
+                burn.Burn(burnWait,burnDuration,checkingRate,lazerDamage,burnDamage);
+            }
+        }
     }
 
     void TickLevel4Attack()

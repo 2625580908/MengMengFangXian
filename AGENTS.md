@@ -24,7 +24,7 @@
 
 ## 当前玩法与权威数据
 
-- 入口 `Assets/_Game/Scenes/START.unity` → “参赛演示·森林水庭” → `Level_4.unity`。
+- 入口 `Assets/_Game/Scenes/START.unity` → 第二章 → 2-2「森林水庭」→ `Assets/_Game/Scenes/PlayableLevels/Level_4.unity`。章节目录开放第一章「云桥水庭」和第二章「森林遗迹」，每章四关；第三章锁定。旧 `Chapter1_2`、`Chapter1_5` 保留供独立测试。
 - 当前生效数据在 `Assets/_Game/Data/Level4OriginalBalance/`，level ID 为 `level4.original.level`；不要误改旧 `Level4Demo` 或 `Level4Strategy` 来调本原型。
 - 塔驻地固定、自动攻击，允许用金币升级；玩家主要通过机关改变路线与受攻击机会。原型允许带敌操作机关，不以桥面清空为前置。具体状态、经济、克制及特殊攻击以两份玩法文档和源码为准。
 - 2026-12-04 容易版：五塔各级直接伤害为旧值1.5倍、攻击间隔为旧值0.7倍、敌速为旧值0.65倍；企鹅的真实脉冲/休息也已适配。不能在载入时再次乘这些倍率。

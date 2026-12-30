@@ -26,7 +26,8 @@ public sealed class DemoWorldUI : MonoBehaviour
         foreach (var panel in panels)
         {
             panel.worldCamera = camera;
-            if (!mainMenu && TabletopLevel.Instance != null && TabletopLevel.Instance.gameObject.scene.name == "Level_4")
+            if (!mainMenu && TabletopLevel.Instance != null &&
+                (TabletopLevel.Instance.gameObject.scene.name == "Level_4" || panel.gameObject.name == "WinUI"))
                 foreach (var selectable in panel.GetComponentsInChildren<Selectable>(true))
                     if (selectable.GetComponent<TabletopUIHover>() == null) selectable.gameObject.AddComponent<TabletopUIHover>();
 #if UNITY_EDITOR || UNITY_STANDALONE

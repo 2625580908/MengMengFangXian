@@ -34,6 +34,12 @@ MonoBehaviour:
       definition: {fileID: 11400000, guid: 827e7c9f1c9a14861853145f20854baf, type: 2}
       variant: {fileID: 0}
     initialNodeId: level_1
+  - slotId: shared.crocodile
+    displayName: "出口 · 鳄鱼"
+    tower:
+      definition: {fileID: 11400000, guid: 827e7c9f1c9a14861853145f20854baf, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
   mechanisms:
   - instanceId: m1
     displayName: "M1 \u5165\u53E3\u7AEF\u70B9\u65CB\u8F6C\u6865"
@@ -41,3 +47,9 @@ MonoBehaviour:
   - instanceId: m5
     displayName: "M5 \u6709\u9650\u6682\u5B58\u95F8"
     definition: {fileID: 11400000, guid: c6003b6924c7f42f2a0b91b51ffac13f, type: 2}
+  - instanceId: mech.middle_slide
+    displayName: "中层平移机关"
+    definition: {fileID: 11400000, guid: 0a181fb0a81714112ab8cb881756d3e9, type: 2}
+  - instanceId: mech.lower_slide
+    displayName: "下层平移机关"
+    definition: {fileID: 11400000, guid: 0a181fb0a81714112ab8cb881756d3e9, type: 2}

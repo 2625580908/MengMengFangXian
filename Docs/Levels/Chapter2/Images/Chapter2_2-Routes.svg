@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="960" height="500" fill="#14242d" rx="16"/>
+<text x="32" y="40" fill="#fff1d5" font-size="25">2-2  叠台接驳 · 布局导航实测</text>
+<text x="34" y="84" fill="#d7e9ec" font-size="17">俯视  ·  X 向右，Z 向上</text>
+<text x="481" y="84" fill="#d7e9ec" font-size="17">高差剖面  ·  横轴为沿路累计距离，纵轴为高度</text>
+<rect x="32" y="103" width="409" height="321" rx="8" fill="#1b333b"/>
+<rect x="481" y="103" width="446" height="321" rx="8" fill="#1b333b"/>
+<polyline points="523.0,389.0 900.0,389.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="393" fill="#d7e9ec" font-size="11">-3.1</text>
+<polyline points="523.0,327.0 900.0,327.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="331" fill="#d7e9ec" font-size="11">-1.1</text>
+<polyline points="523.0,265.0 900.0,265.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="269" fill="#d7e9ec" font-size="11">1.0</text>
+<polyline points="523.0,203.0 900.0,203.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="207" fill="#d7e9ec" font-size="11">3.0</text>
+<polyline points="523.0,141.0 900.0,141.0" fill="none" stroke="#38545d" stroke-width="1" stroke-linejoin="round"/>
+<text x="490" y="145" fill="#d7e9ec" font-size="11">5.0</text>
+<polyline points="168.2,388.4 296.5,387.1 298.3,384.0 297.8,257.3 295.9,255.5 174.6,252.9 172.8,251.1 172.8,197.5 174.6,195.7 229.4,192.0 231.3,190.1 237.4,131.8 239.2,130.0 300.9,127.0" fill="none" stroke="#ff9997" stroke-width="3" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<polyline points="523.0,151.4 596.0,151.4 598.8,145.9 676.4,230.2 677.9,230.2 752.1,310.2 753.6,310.2 784.1,310.2 785.6,310.8 816.8,310.8 818.4,309.3 861.5,388.7 863.0,389.0 898.1,389.0" fill="none" stroke="#ff9997" stroke-width="3" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<polyline points="168.2,388.4 170.9,332.3 171.7,326.8 173.5,324.9 234.4,320.7 236.3,318.8 236.3,261.0 234.4,259.2 174.6,252.9 172.8,251.1 172.8,197.5 174.6,195.7 229.4,192.0 231.3,190.1 237.4,131.8 239.2,130.0 300.9,127.0" fill="none" stroke="#b59dfa" stroke-width="3" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<polyline points="523.0,151.1 564.1,226.2 567.7,231.4 569.2,231.4 603.9,231.4 605.4,231.4 638.3,231.4 639.8,231.4 683.4,310.2 684.9,310.2 715.3,310.2 716.8,310.8 748.1,310.8 749.6,309.3 792.7,388.7 794.2,389.0 829.3,389.0" fill="none" stroke="#b59dfa" stroke-width="3" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<polyline points="168.2,388.4 296.5,387.1 298.3,384.0 297.8,257.3 295.9,255.5 174.6,252.9 172.8,251.1 172.2,131.8 174.6,129.2 300.9,127.0" fill="none" stroke="#f8ca77" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<polyline points="523.0,151.4 596.0,151.4 598.8,145.9 676.4,230.2 677.9,230.2 752.1,310.2 753.6,310.2 821.4,310.8 823.6,313.3 900.0,389.0" fill="none" stroke="#f8ca77" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<polyline points="168.2,388.4 170.9,332.3 171.7,326.8 173.5,324.9 234.4,320.7 236.3,318.8 236.3,261.0 234.4,259.2 174.6,252.9 172.8,251.1 172.2,131.8 174.6,129.2 300.9,127.0" fill="none" stroke="#67e7d9" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="523.0,151.1 564.1,226.2 567.7,231.4 569.2,231.4 603.9,231.4 605.4,231.4 638.3,231.4 639.8,231.4 683.4,310.2 684.9,310.2 752.7,310.8 754.9,313.3 831.2,389.0" fill="none" stroke="#67e7d9" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="148.4" cy="130.3" r="6" fill="#f7edd7" stroke="#14242d" stroke-width="1.5"/>
+<text x="155.4" y="125.32307692307691" fill="#d7e9ec" font-size="11">T1</text>
+<circle cx="323.6" cy="265.6" r="6" fill="#f7edd7" stroke="#14242d" stroke-width="1.5"/>
+<text x="330.6" y="260.6461538461538" fill="#d7e9ec" font-size="11">T2</text>
+<circle cx="264.2" cy="188.1" r="6" fill="#f7edd7" stroke="#14242d" stroke-width="1.5"/>
+<text x="271.15384615384613" y="183.1076923076923" fill="#d7e9ec" font-size="11">T3</text>
+<circle cx="264.2" cy="317.2" r="6" fill="#f7edd7" stroke="#14242d" stroke-width="1.5"/>
+<text x="271.15384615384613" y="312.15384615384613" fill="#d7e9ec" font-size="11">T4</text>
+<circle cx="323.6" cy="391.0" r="6" fill="#f7edd7" stroke="#14242d" stroke-width="1.5"/>
+<text x="330.6" y="386.0" fill="#d7e9ec" font-size="11">T5</text>
+<circle cx="211.2" cy="323.4" r="7" fill="#ff865f" stroke="#14242d" stroke-width="1.5"/>
+<text x="219.16923076923078" y="315.4307692307692" fill="#d7e9ec" font-size="11">M1</text>
+<circle cx="169.3" cy="193.3" r="7" fill="#ff865f" stroke="#14242d" stroke-width="1.5"/>
+<text x="177.26153846153846" y="185.27692307692308" fill="#d7e9ec" font-size="11">M2</text>
+<circle cx="168.2" cy="388.4" r="7" fill="#9af1aa" stroke="#14242d" stroke-width="1.5"/>
+<text x="178.15384615384616" y="394.4153846153846" fill="#bdf5c6" font-size="13">入口</text>
+<circle cx="300.9" cy="127.0" r="7" fill="#9af1aa" stroke="#14242d" stroke-width="1.5"/>
+<text x="310.89230769230767" y="133.0" fill="#bdf5c6" font-size="13">终点</text>
+<polyline points="35.0,451.0 57.0,451.0" fill="none" stroke="#67e7d9" stroke-width="3" stroke-linejoin="round"/>
+<text x="64" y="456" fill="#d7e9ec" font-size="14">AA</text>
+<polyline points="135.0,451.0 157.0,451.0" fill="none" stroke="#f8ca77" stroke-width="3" stroke-linejoin="round"/>
+<text x="164" y="456" fill="#d7e9ec" font-size="14">BA</text>
+<polyline points="235.0,451.0 257.0,451.0" fill="none" stroke="#b59dfa" stroke-width="3" stroke-linejoin="round"/>
+<text x="264" y="456" fill="#d7e9ec" font-size="14">AB</text>
+<polyline points="335.0,451.0 357.0,451.0" fill="none" stroke="#ff9997" stroke-width="3" stroke-linejoin="round"/>
+<text x="364" y="456" fill="#d7e9ec" font-size="14">BB</text>
+<text x="485" y="456" fill="#d7e9ec" font-size="14">T 固定塔位   M 可动机关（初始位）</text>
+<text x="34" y="480" fill="#d7e9ec" font-size="13">线路取自 Unity 导航拐点；不代表最终正交道路中心线。</text>
+</svg>

@@ -14,11 +14,9 @@ public class StatusManager : MonoBehaviour
     [SerializeField] private bool wavesAllOut = true;
     public static StatusManager Current { get; private set; }
     public LevelPhase Phase { get; private set; } = LevelPhase.Preparing;
-    private float preparationEndsAt;
     private int settledRound;
-    public float PreparationRemaining => Phase == LevelPhase.Preparing ? Mathf.Max(0f, preparationEndsAt - Time.time) : 0f;
-    public bool CanStartRound => initialized && !LevelStatus.Die && Phase == LevelPhase.Preparing
-        && PreparationRemaining <= 0f && LevelStatus.Round < LevelStatus.TotalRound
+    public bool CanStartRound => initialized && Time.timeScale > 0f && !LevelStatus.Die && Phase == LevelPhase.Preparing
+        && LevelStatus.Round < LevelStatus.TotalRound
         && !HasEnemies && SpawnersReady
         && (CompactSampleLesson.Current == null || CompactSampleLesson.Current.CanStartRound);
     private bool HasEnemies
@@ -60,7 +58,6 @@ public class StatusManager : MonoBehaviour
     {
         Current = this;
         Phase = LevelPhase.Preparing;
-        preparationEndsAt = Time.time + 10f;
         LevelStatus.ResetForLevel();
         roundSpawners.RemoveAll(spawner => spawner == null);
         if (roundSpawners.Count == 0)
@@ -165,7 +162,6 @@ public class StatusManager : MonoBehaviour
             return;
         }
         Phase = LevelPhase.Preparing;
-        preparationEndsAt = Time.time + 10f;
         var context = CuteDefense.Runtime.LevelContext.Current;
         if (context != null)
         {

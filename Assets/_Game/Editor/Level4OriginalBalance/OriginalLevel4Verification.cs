@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 public static class OriginalLevel4Verification
 {
     const string Key = "OriginalLevel4Verification.Active";
-    const string ScenePath = "Assets/_Game/Scenes/Level_4.unity";
+    const string ScenePath = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
     // Filled from the original-scene inventory / fixed-policy measurements, never from future enemy spawns.
     public const bool WestAlternate = false;
     public const int ActiveLowerMask = 3;

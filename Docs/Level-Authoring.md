@@ -1,6 +1,6 @@
 # 新关卡制作与交接
 
-本手册面向接手本仓库的关卡制作同伴及其 Agent。当前可参考的 Rokid 原型为 **“参赛演示·森林水庭”**：[`Level_4.unity`](../Assets/_Game/Scenes/Level_4.unity)。新关卡首先交付 **layout**；用户确认布局后，再由主 Agent 基于该布局细化正式模型、敌人类型与数量、波次、金币和难度。布局制作不等于完成内容平衡。
+本手册面向接手本仓库的关卡制作同伴及其 Agent。当前可参考的 Rokid 原型为 **“参赛演示·森林水庭”**：[`Level_4.unity`](../Assets/_Game/Scenes/PlayableLevels/Level_4.unity)。新关卡首先交付 **layout**；用户确认布局后，再由主 Agent 基于该布局细化正式模型、敌人类型与数量、波次、金币和难度。布局制作不等于完成内容平衡。
 
 先阅读根目录 [AGENTS.md](../AGENTS.md)、[玩法说明](Gameplay.md)、[战斗关系参考](Combat-Reference.md)。旧文档中的“塔不可升级”“必须清空桥面才能操作”“只许做某个旧首关”“SDK 尚未接入”是历史阶段记录，不能覆盖当前用户要求和现行原型。不要因为历史文件名带 `MVP`、`Original` 或 `Latest` 就自行认定其为当前制作合同。
 
@@ -45,7 +45,7 @@ Docs/Levels/<LevelKey>/
 
 | 原型入口 | 当前真实含义 | 新关卡应怎样使用 |
 | --- | --- | --- |
-| `Scenes/Level_4.unity` | `TabletopRoot`，17 条显式道路，5 个固定塔位，3 个机关，1 个出兵器 | 作为实现与空间语言参考；布局应重新设计，不机械复制路线 |
+| `Scenes/PlayableLevels/Level_4.unity` | `TabletopRoot`，17 条显式道路，5 个固定塔位，3 个机关，1 个出兵器 | 作为实现与空间语言参考；布局应重新设计，不机械复制路线 |
 | [`Data/Level4OriginalBalance/Level.asset`](../Assets/_Game/Data/Level4OriginalBalance/Level.asset) | 当前森林水庭生效的数据入口；场景的 `LevelContext.definition` 引用它 | 新关创建独立入口与部署，保留原型数据 |
 | [`Level4DemoProfile`](../Assets/_Game/Scripts/Level4Demo/Level4DemoProfile.cs) | `Awake` 仅在场景名为 `Level_4` 时启用演示规则 | 改名后的场景不会自动获得这套规则；由主 Agent 显式处理集成 |
 | [`TabletopRouteGraph`](../Assets/_Game/Scripts/Tabletop/TabletopRouteGraph.cs) | 道路数组、连接及机关条件；森林水庭 `chapterOneRules=false`、`compactChoiceSample=false` | 不要混用章节 M1/M5 状态机与演示行为 |
@@ -155,6 +155,15 @@ LevelDefinition
 配置要求波次非空；纯 layout 不接战斗时，不用伪造最终波次。要跑探针时可以给独立临时 `WaveSchedule` 一个小型有效分组，并明确标成“连通性探针”。每组的 `startAtSeconds` 为轮内时间、`gapSeconds` 为间隔，组按开始时间排序；这不是完成了敌人数量和难度设计。
 
 固定塔允许升级，但当前数据验证仅支持有序线性升级链；不要画出分支升级菜单后认为运行层已支持。新关无需在 layout 阶段另造升级系统。
+
+日常调参打开 Unity 的 **萌萌防线 → 数据 → 关卡配置编辑器**。下拉列表读取启用构建的 `PlayableLevels` 场景所绑定的配置；制作中的其他关卡可从 `LevelContext` 或 `LevelDefinition` 的 Inspector 打开同一个窗口。
+
+- **关卡设置**：开局金币、生命和全关敌速倍率。
+- **怪物与波次**：清波金币、怪物种类、每组数量、出生点、起始时间和间隔。点「创建本关怪物副本」后，可调生命、速度、护甲、击杀金币等；本关引用原来同一配置的编队会一起改用副本。
+- **防御宠物**：按固定塔位显示各级伤害和生效的升级费。点「创建本关塔位副本」后，可调属性、射程、攻速及各攻击类型支持的数值。副本保留创建时已生效的变体数值；新副本集中在 `Assets/_Game/Data/Levels/Playable/`。
+- **全局升级金币**：开启后，所有使用 `LevelContext` 的关卡采用统一的升 2、3 级价格（允许免费）。默认关闭，关闭后恢复各塔的原价。修改后重新进入关卡；已有升级的退款仍按实际支付额。
+
+窗口直接保存实际使用的配置资产。「校验本关」检查数据结构；Play 还会校验出生点、塔位和场景组件是否匹配。
 
 ## 9. 不要直接运行历史重建器
 

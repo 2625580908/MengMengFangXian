@@ -5,7 +5,16 @@ using UnityEngine;
 public sealed class EnemyPathFollower : MonoBehaviour
 {
     public int RoadIndex { get; private set; }
-    public float Distance { get; private set; }
+    float roadProgress;
+    // A straight transfer deck stretches between its endpoints as either slider moves.
+    // Store a fraction there so a waiting enemy stays on the same part of the deck.
+    bool OnSlideTransfer => graph != null && graph.roads[RoadIndex] is
+        { slideLinks: not 0, mechanism: -1, points: { Length: 2 } };
+    public float Distance
+    {
+        get => OnSlideTransfer ? roadProgress * graph.Length(RoadIndex) : roadProgress;
+        private set => roadProgress = OnSlideTransfer ? value / Mathf.Max(.00001f, graph.Length(RoadIndex)) : value;
+    }
     public float speed;
     public float hoverHeight;
     public bool Paused { get; set; }
@@ -87,7 +96,7 @@ public sealed class EnemyPathFollower : MonoBehaviour
     void AdvanceChapterOne(float deltaTime, float now)
     {
         graph.Mechanism(occupiedMechanism)?.TickChapterOne(now);
-        Waiting = Paused || enemy.IsCrowdControlled;
+        Waiting = Paused || enemy.IsCrowdControlled || graph.SlideRoadMoving(RoadIndex);
         if (Waiting) return;
         var current = graph.roads[RoadIndex];
         float length = graph.Length(RoadIndex);
@@ -114,7 +123,7 @@ public sealed class EnemyPathFollower : MonoBehaviour
         if (current.next.Length == 0) { ApplyPose(); ReleaseOccupancy(now); enemy.EndPath(); return; }
         if (committedNext == -2) committedNext = graph.NextFor(this, now);
         int next = committedNext;
-        if (next < 0 || !graph.CanPlace(this, next, 0))
+        if (next < 0 || graph.SlideRoadMoving(next) || !graph.CanPlace(this, next, 0, OnSlideTransfer))
         {
             if (mechanism != null) mechanism.ReportExitBlocked(now);
             // No route is committed while waiting upstream of W. Re-read the player's current choice next frame.

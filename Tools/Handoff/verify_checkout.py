@@ -12,7 +12,7 @@ def verify(root):
     errors = []
     required = [
         'Assets/_Game/Scenes/START.unity',
-        'Assets/_Game/Scenes/Level_4.unity',
+        'Assets/_Game/Scenes/PlayableLevels/Level_4.unity',
         'Assets/_Game/Data/Level4OriginalBalance/Level.asset',
         'Assets/_Game/Editor/XR/RokidProjectSetup.cs',
         'ProjectSettings/ProjectVersion.txt',
@@ -74,7 +74,7 @@ def verify(root):
     symbols = match.group(1).split(';') if match else []
     if 'USE_ROKID_OPENXR' not in symbols or any(s in symbols for s in ['ENABLE_PICO_XR_SDK', 'ENABLE_PICO_INTERACTION_PACK']):
         errors.append('Android compile symbols do not match the validated Rokid configuration.')
-    scene = root / 'Assets/_Game/Scenes/Level_4.unity'
+    scene = root / 'Assets/_Game/Scenes/PlayableLevels/Level_4.unity'
     meta = root / 'Assets/_Game/Data/Level4OriginalBalance/Level.asset.meta'
     if not meta.is_file():
         errors.append('Prototype LevelDefinition .meta is missing.')

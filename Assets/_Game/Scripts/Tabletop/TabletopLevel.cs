@@ -22,7 +22,10 @@ public sealed class TabletopLevel : MonoBehaviour
     public float enemySpeedScale = 1f;
     public bool Placed { get; private set; }
     public TabletopManipulation manipulation;
+    public bool ChapterBoardControls => gameObject.scene.name is "Chapter1_1" or "Chapter1_3" or "Chapter1_4";
+    public bool ImmediateChapterMechanisms => gameObject.scene.name is "Chapter1_3" or "Chapter1_4";
     DemoWorldUI worldUI;
+    float modelTopLocal;
     Vector3 fullSizeScale;
     UniversalRenderPipelineAsset presentationPipeline;
     int previousMsaa;
@@ -101,9 +104,56 @@ public sealed class TabletopLevel : MonoBehaviour
         foreach (var volume in FindObjectsByType<Volume>(FindObjectsSortMode.None))
             if (volume.gameObject.scene == gameObject.scene) volume.enabled = false;
         AdaptUI(head, yaw, forward);
+        CaptureModelTop();
         Placed = true;
         Physics.SyncTransforms();
         Debug.Log($"[MR] {gameObject.scene.name} placed: scale={UnitScale}, root={transform.position}");
+    }
+    void CaptureModelTop()
+    {
+        modelTopLocal = 0f;
+        foreach (var mesh in GetComponentsInChildren<MeshRenderer>())
+            if (mesh.enabled && (poolRoot == null || !mesh.transform.IsChildOf(poolRoot)))
+                modelTopLocal = Mathf.Max(modelTopLocal, transform.InverseTransformPoint(mesh.bounds.max).y);
+    }
+
+    public void PlaceSettlement(GameObject panel)
+    {
+        if (panel.transform is not RectTransform rect || Camera.main == null || !Placed) return;
+        var head = Camera.main.transform;
+        var handle = manipulation != null ? manipulation.handle : null;
+        var center = handle != null ? handle.transform.position : transform.position;
+        if (handle != null && handle.TryGetComponent<BoxCollider>(out var baseCollider))
+            center = handle.transform.TransformPoint(baseCollider.center);
+        float floor = transform.TransformPoint(Vector3.up * modelTopLocal).y + .055f;
+        center.y = floor + .1f;
+        var towardPanel = center - head.position;
+        if (towardPanel.sqrMagnitude < .0025f) towardPanel = head.forward;
+        rect.SetPositionAndRotation(center, Quaternion.LookRotation(towardPanel, Vector3.up));
+
+        // Legacy result canvases extend well beyond their visible controls.
+        var corners = new Vector3[4];
+        var visible = new Bounds();
+        bool found = false;
+        foreach (var graphic in panel.GetComponentsInChildren<Graphic>())
+        {
+            if (!graphic.enabled || graphic.transform == rect || graphic.color.a <= .01f) continue;
+            graphic.rectTransform.GetWorldCorners(corners);
+            foreach (var corner in corners)
+            {
+                var local = rect.InverseTransformPoint(corner);
+                if (!found) { visible = new Bounds(local, Vector3.zero); found = true; }
+                else visible.Encapsulate(local);
+            }
+        }
+        if (!found) visible = new Bounds(rect.rect.center, rect.rect.size);
+        float width = rect.TransformVector(Vector3.right * visible.size.x).magnitude;
+        if (width > .001f) rect.localScale *= .42f / width;
+        var centerOffset = rect.TransformVector(visible.center);
+        float halfHeight = Mathf.Abs(rect.TransformVector(Vector3.up * visible.extents.y).y)
+            + Mathf.Abs(rect.TransformVector(Vector3.right * visible.extents.x).y);
+        center.y = floor + halfHeight;
+        rect.position = center - centerOffset;
     }
     void AdaptUI(Camera head, Quaternion yaw, Vector3 forward)
     {

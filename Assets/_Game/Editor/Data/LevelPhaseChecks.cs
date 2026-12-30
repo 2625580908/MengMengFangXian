@@ -36,7 +36,6 @@ namespace CuteDefense.EditorData
                 var status = root.AddComponent<StatusManager>();
                 Property(typeof(StatusManager), null, "Current", status);
                 Set(status, "initialized", true);
-                Set(status, "preparationEndsAt", Time.time + 10f);
                 LevelStatus.ResetForLevel();
                 LevelStatus.TotalRound = 2;
 
@@ -60,11 +59,11 @@ namespace CuteDefense.EditorData
                     spawner.waveAllOut = true;
                     status.roundSpawners.Add(spawner);
                 }
-                Check(status.Phase == LevelPhase.Preparing && status.PreparationRemaining > 9.9f, "Initial ten-second preparation missing");
+                Time.timeScale = 0f;
                 status.TrySpawnARound();
-                Check(LevelStatus.Round == 0 && !status.CanStartRound, "Preparation allowed early start");
-                Set(status, "preparationEndsAt", Time.time - 1f);
-                Check(status.CanStartRound, "Elapsed preparation should allow a manual start");
+                Check(status.Phase == LevelPhase.Preparing && LevelStatus.Round == 0 && !status.CanStartRound, "Paused preparation allowed a start");
+                Time.timeScale = 1f;
+                Check(status.CanStartRound, "First wave should allow an immediate manual start");
                 Clear(status);
                 Check(status.Phase == LevelPhase.Preparing && LevelStatus.Round == 0, "Preparation must not auto-start");
 
@@ -110,7 +109,7 @@ namespace CuteDefense.EditorData
                 Check(status.Phase == LevelPhase.Combat, "A second spawner still spawning was ignored");
                 status.roundSpawners[1].waveAllOut = true; Clear(status); Clear(status);
                 Check(status.Phase == LevelPhase.Preparing && LevelStatus.Money == combatMoney + 25, "Global clear reward not exactly once");
-                Check(status.PreparationRemaining > 9.9f && !status.CanStartRound && slot.TryDowngrade(), "Inter-round preparation or refund missing");
+                Check(status.CanStartRound && LevelStatus.Round == 1 && slot.TryDowngrade(), "Clear should allow an immediate manual start and refund");
                 Check(LevelStatus.Money == 525 && slot.Level == 1, "Combat purchase failed full refund after clear");
                 Check(slot.TryUpgrade(), "Reinvestment failed");
                 slot.Initialize(new ResolvedTower(selection), "three");

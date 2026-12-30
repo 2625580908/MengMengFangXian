@@ -22,7 +22,9 @@ flowchart LR
 | 范围 | 位置 | 修改注意 |
 | --- | --- | --- |
 | 菜单与现有构建场景 | [START](../Assets/_Game/Scenes/START.unity)、[EditorBuildSettings](../ProjectSettings/EditorBuildSettings.asset) | 新场景进入构建列表与出现在菜单是两件事。 |
-| 已运行原型 | [Level_4](../Assets/_Game/Scenes/Level_4.unity) | 新关卡复制到独立目录；不要覆写这个场景或重建其GUID。 |
+| 当前可玩关卡 | [PlayableLevels](../Assets/_Game/Scenes/PlayableLevels/) | 第一章菜单依次开放 `Chapter1_1`、`Level_4`、`Chapter1_3`、`Chapter1_4`；旧 `Chapter1_2`、`Chapter1_5` 保留供独立测试。 |
+| 云桥水庭（菜单第一章） | [Levels/Chapter2](../Assets/_Game/Levels/Chapter2/) | 独立保存 `Chapter2_1` 至 `Chapter2_4`、各机关状态的导航和选关预览；[布局交接](Levels/Chapter2/Layout.md)。 |
+| 已运行原型 | [Level_4](../Assets/_Game/Scenes/PlayableLevels/Level_4.unity) | 新关卡复制到独立目录；不要覆写这个场景或重建其GUID。 |
 | 当前易版战斗数据 | [Level4OriginalBalance](../Assets/_Game/Data/Level4OriginalBalance) | 原型专用；layout阶段不得改它来给新关复用数值。 |
 | 数据结构和选择 | [Data](../Assets/_Game/Scripts/Data)、[Runtime](../Assets/_Game/Scripts/Runtime) | 阅读LevelDefinition、LevelDeployment、WaveSchedule、ResolvedLevelConfig、ResolvedTower和LevelContext的真实绑定链。 |
 | 敌人、状态与出怪 | [Enemy](../Assets/_Game/Scripts/Enemy)、[Pool](../Assets/_Game/Scripts/Pool)、[Chapter1Combat](../Assets/_Game/Scripts/Runtime/Chapter1Combat.cs) | HP/移动/状态、对象池与清波判定相互关联。 |

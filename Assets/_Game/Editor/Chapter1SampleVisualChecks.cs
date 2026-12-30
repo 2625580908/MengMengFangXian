@@ -49,7 +49,7 @@ public static class Chapter1SampleVisualChecks
     public static void CaptureAndPlay()
     {
         Run();
-        EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_1.unity");
+        EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_1.unity");
         Chapter1SamplePlayChecks.Run();
     }
     public static void Run()
@@ -57,7 +57,7 @@ public static class Chapter1SampleVisualChecks
         if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) throw new InvalidOperationException("Screenshots require graphics");
         string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../../SetupEvidence/chapter1-sample-1-1-20261022"));
         Directory.CreateDirectory(folder);
-        EditorSceneManager.OpenScene("Assets/_Game/Scenes/Level_4.unity");
+        EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Level_4.unity");
         var referenceTable = UnityEngine.Object.FindAnyObjectByType<TabletopLevel>();
         var referenceMeshes = Geometry(referenceTable);
         var before = Snapshot(referenceMeshes);
@@ -69,7 +69,7 @@ public static class Chapter1SampleVisualChecks
             (bounds.extents.magnitude / Mathf.Sin(21 * Mathf.Deg2Rad) * 1.2f);
         report.perspectiveRotation = Quaternion.LookRotation(bounds.center - report.perspectivePosition);
         Capture("original", bounds, report, folder);
-        EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_1.unity");
+        EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_1.unity");
         var sampleTable = UnityEngine.Object.FindAnyObjectByType<TabletopLevel>();
         var sampleMeshes = Geometry(sampleTable); report.sampleMeshes = sampleMeshes.Length;
         var after = Snapshot(sampleMeshes);

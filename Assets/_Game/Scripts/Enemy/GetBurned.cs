@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class GetBurned : MonoBehaviour, IBurn
@@ -14,8 +13,9 @@ public class GetBurned : MonoBehaviour, IBurn
 
     [Header("Visual")]
     public GameObject burnVFX;
+    private GameObject activeFlame;
 
-    private void Start()
+    private void Awake()
     {
         enemyBase= GetComponent<EnemyBase>();
     }
@@ -27,14 +27,27 @@ public class GetBurned : MonoBehaviour, IBurn
         CancelInvoke();
         StopAllCoroutines();
         isBurning = false;
+        ReleaseFlame();
+    }
+
+    private void ReleaseFlame()
+    {
+        var flame = activeFlame;
+        activeFlame = null;
+        // The particle can already have returned to its pool and been reused
+        // by another enemy before this enemy is disabled.
+        if (flame && flame.activeSelf && flame.transform.parent == transform)
+            flame.GetComponent<PooledObjectAttachment>().PutBackToPool();
     }
 
     public void Burn(float burnWait, float burnDuration, float timePassed, int lazerDamage, int burnDamage)
     {
+        if (!isActiveAndEnabled || enemyBase.isdead) return;
         burnCount += timePassed;
         if (burnCount > burnStep)
         {
             enemyBase.TakeDamage(lazerDamage, TabletopLevel.Instance != null ? .5f : 0f);
+            if (!isActiveAndEnabled || enemyBase.isdead) return;
             burnStep += 1;
         }
         if (burnCount > burnWait)
@@ -47,10 +60,10 @@ public class GetBurned : MonoBehaviour, IBurn
                 isBurning = true;
                 burningCount = 0;
 
-                //Debug.Log("Play flame effects here");
                 GameObject go = (CuteDefense.Runtime.LevelContext.Current != null ? PoolManager.Instance.SpawnFromSubPool(burnVFX, transform) : PoolManager.Instance.SpawnFromSubPool(burnVFX.name.ToString(), transform));//This line needed for pooling
                 go.transform.SetParent(transform, TabletopLevel.Instance != null);
                 go.transform.SetPositionAndRotation(transform.position, transform.rotation);
+                activeFlame = go;
 
                 StartCoroutine(SufferBurn(burnDuration, burnDamage));
             }
@@ -67,8 +80,8 @@ public class GetBurned : MonoBehaviour, IBurn
         }
 
         burningCount = 0;
-        StopAllCoroutines();
         isBurning = false;
+        ReleaseFlame();
 
 
     }

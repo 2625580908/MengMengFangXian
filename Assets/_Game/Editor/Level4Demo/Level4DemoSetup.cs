@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 // Explicit Level4 authoring operation. No automatic execution or daily editor menu.
 public static class Level4DemoSetup
 {
-    public const string ScenePath = "Assets/_Game/Scenes/Level_4.unity";
+    public const string ScenePath = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
     public const string Data = "Assets/_Game/Data/Level4Demo";
     const string Sandbox = "Assets/_Game/Data/Levels/Sandbox/Level4/";
     const string Chapter = "Assets/_Game/Data/Chapter1/";

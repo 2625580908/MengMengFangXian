@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 [InitializeOnLoad]
 public static class Chapter1M5IsolationChecks
 {
-    const string Active = "Chapter1M5Isolation.Active", Progress = "CuteDefense.Chapter1.Completed", ScenePath = "Assets/_Game/Scenes/Chapter1_3.unity";
+    const string Active = "Chapter1M5Isolation.Active", Progress = "CuteDefense.Chapter1.Completed", ScenePath = "Assets/_Game/Scenes/PlayableLevels/Chapter1_3.unity";
     static Report r; static Chapter1UI ui; static StatusManager manager, oldManager; static TabletopMechanism m1, m5;
     static int m1Button, m5Button, frame = -1; static double transition, frameAt; static bool finishing, entering;
     static readonly List<MonoBehaviour> disabled = new List<MonoBehaviour>();
@@ -94,7 +94,7 @@ public static class Chapter1M5IsolationChecks
         Require(Now-transition<20,"Scene/restart initialization timeout");
         if (Time.timeSinceLevelLoad<.1f || StatusManager.Current==null || LevelContext.Current==null || !LevelContext.Current.Ready || ReferenceEquals(StatusManager.Current,oldManager)) return;
         ui=Object.FindObjectsByType<Chapter1UI>(FindObjectsSortMode.None).Single(x=>!x.mainMenu && x.levelIndex==3); manager=StatusManager.Current;
-        Require(manager.Phase==LevelPhase.Preparing && LevelStatus.Round==0 && LevelStatus.EnemyBaseList.Count==0 && manager.PreparationRemaining>9,"Fresh first-wave preparation missing");
+        Require(manager.Phase==LevelPhase.Preparing && LevelStatus.Round==0 && LevelStatus.EnemyBaseList.Count==0,"Fresh first-wave preparation missing");
         var first=LevelContext.Current.definition.waves.rounds[0]; Require(first.groups.Sum(x=>x.count)==4,"Fixture expects the actual four-enemy first wave");
         r.configuration=JsonUtility.ToJson(first); r.enemyStats=JsonUtility.ToJson(first.groups[0].enemy.Resolve());
         foreach (var attack in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Where(x=>x.isActiveAndEnabled && (x is TurretShoot || x is TurretLazer || x is TurretThrowStone || x is TurrentAOE)))

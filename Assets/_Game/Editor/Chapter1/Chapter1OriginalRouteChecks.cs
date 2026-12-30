@@ -12,7 +12,7 @@ namespace CuteDefense.EditorChapter1
     // Explicit module checks, not scene generation or Play Mode/device acceptance.
     public static class Chapter1OriginalRouteChecks
     {
-        const string Source = "Assets/_Game/Scenes/Level_4.unity";
+        const string Source = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
         static int checks;
         static readonly List<EnemyPathFollower> enemies = new List<EnemyPathFollower>();
         static TabletopLevel table;
@@ -97,7 +97,7 @@ namespace CuteDefense.EditorChapter1
             {
                 foreach(int level in new[]{2,3})
                 {
-                    var scene=EditorSceneManager.OpenPreviewScene("Assets/_Game/Scenes/Chapter1_"+level+".unity");
+                    var scene=EditorSceneManager.OpenPreviewScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_"+level+".unity");
                     try
                     {
                         table=scene.GetRootGameObjects().Single(x=>x.name=="TabletopRoot").GetComponent<TabletopLevel>();

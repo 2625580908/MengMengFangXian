@@ -19,8 +19,8 @@ namespace CuteDefense.EditorChapter1
 {
     public static class Chapter1SampleBuilder
     {
-        const string Source = "Assets/_Game/Scenes/Level_4.unity";
-        const string Target = "Assets/_Game/Scenes/Chapter1_1.unity";
+        const string Source = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
+        const string Target = "Assets/_Game/Scenes/PlayableLevels/Chapter1_1.unity";
         const string Data = "Assets/_Game/Data/Chapter1Sample";
         static readonly int[] West = { 0,1,3,4,5,8,9 };
         internal static readonly Color Ink = new Color(.20f,.14f,.29f), Ivory = new Color(.96f,.92f,.82f), Gold = new Color(.86f,.70f,.35f), Purple = new Color(.31f,.23f,.43f);
@@ -251,7 +251,7 @@ namespace CuteDefense.EditorChapter1
         {
             yield return Source; yield return Source + ".meta";
             yield return "Assets/_Game/Scenes/START.unity"; yield return "Assets/_Game/Scenes/START.unity.meta";
-            for (int i = 2; i <= 5; i++) { yield return "Assets/_Game/Scenes/Chapter1_" + i + ".unity"; yield return "Assets/_Game/Scenes/Chapter1_" + i + ".unity.meta"; }
+            for (int i = 2; i <= 5; i++) { yield return "Assets/_Game/Scenes/PlayableLevels/Chapter1_" + i + ".unity"; yield return "Assets/_Game/Scenes/PlayableLevels/Chapter1_" + i + ".unity.meta"; }
             yield return "Packages/manifest.json"; yield return "Packages/packages-lock.json";
         }
         static string Hash(string path) { using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))); }

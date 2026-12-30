@@ -24,16 +24,18 @@ public sealed class ChapterOneMechanismState
     public float MovingUntil { get; private set; }
     public MechanismRejection LastRejection { get; private set; }
     float nextReleaseAt;
-    public ChapterOneMechanismState(ChapterOneMechanismKind kind, int capacity = 0, bool initialAlternate = false)
+    readonly bool useCooldown;
+    public ChapterOneMechanismState(ChapterOneMechanismKind kind, int capacity = 0, bool initialAlternate = false, bool useCooldown = true)
     {
         Kind = kind; Capacity = capacity > 0 ? capacity : kind == ChapterOneMechanismKind.M5 ? 4 : 6;
         Alternate = initialAlternate;
+        this.useCooldown = useCooldown;
     }
     public void Tick(float now)
     {
         if (Moving && now >= MovingUntil)
         {
-            Moving = false; Alternate = !Alternate; CooldownUntil = MovingUntil + 4f;
+            Moving = false; Alternate = !Alternate; CooldownUntil = useCooldown ? MovingUntil + 4f : 0;
         }
         if (Kind == ChapterOneMechanismKind.M5 && OccupantCount > 0 && now >= Deadline) Releasing = true;
     }
@@ -92,6 +94,6 @@ public sealed class ChapterOneMechanismState
         occupants.Remove(token); order.Remove(token); OccupiedUnits -= units;
         if (Kind != ChapterOneMechanismKind.M5) return;
         if (head) nextReleaseAt = Math.Max(nextReleaseAt, now + .1f);
-        if (OccupantCount == 0) { CooldownUntil = now + 8f; Deadline = 0; Releasing = false; }
+        if (OccupantCount == 0) { CooldownUntil = useCooldown ? now + 8f : 0; Deadline = 0; Releasing = false; }
     }
 }

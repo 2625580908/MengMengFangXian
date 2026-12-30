@@ -372,7 +372,7 @@ namespace CuteDefense.EditorChapter1
             for(int i=0;i<UnityEngine.SceneManagement.SceneManager.sceneCount;i++) Require(!UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty,"Unsaved scene");
             for(int level=2;level<=5;level++)
             {
-                var scene=EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_"+level+".unity",OpenSceneMode.Single);
+                var scene=EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_"+level+".unity",OpenSceneMode.Single);
                 var table=scene.GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<TabletopLevel>(true)).Single();
                 Validate(table,level);
             }

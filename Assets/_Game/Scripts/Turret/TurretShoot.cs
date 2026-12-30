@@ -14,6 +14,7 @@ public class TurretShoot : MonoBehaviour
     [Header("General")]
     public float range = 15f;
     public float verticalRange;
+    public bool scanApproach;
     public Animator myAnim;
 
     [Header("Use Bullets (default)")]
@@ -58,7 +59,7 @@ public class TurretShoot : MonoBehaviour
     {
         rangeCollider = GetComponent<SphereCollider>();
         rangeCollider.radius = range;
-        if (TabletopLevel.Instance != null) InvokeRepeating(nameof(GetEnemyTarget), 0f, .2f);
+        if (TabletopLevel.Instance != null || scanApproach) InvokeRepeating(nameof(GetEnemyTarget), 0f, .2f);
         // InvokeRepeating(nameof(GetEnemyTarget), 0f, coolDown);
     }
 
@@ -66,7 +67,7 @@ public class TurretShoot : MonoBehaviour
     {
         if (other.CompareTag(enemyTag))
         {
-            if (enemiesInRange.Count == 0 && TabletopLevel.Instance == null)
+            if (enemiesInRange.Count == 0 && TabletopLevel.Instance == null && !scanApproach)
             {
                 InvokeRepeating(nameof(GetEnemyTarget), 0f, coolDown);
             }

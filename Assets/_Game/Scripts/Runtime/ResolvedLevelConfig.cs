@@ -49,7 +49,7 @@ namespace CuteDefense.Runtime
         public float AttackSeconds { get; }
         public float DizzySeconds { get; }
         public int Count => stages.Length;
-        public ResolvedTower(TowerSelection selection)
+        public ResolvedTower(TowerSelection selection, TowerUpgradePricing pricing = null)
         {
             var d=selection.definition;
             if(selection.variant!=null && selection.variant.basis!=d) throw new InvalidOperationException("炮塔变体与基础定义不匹配");
@@ -57,6 +57,9 @@ namespace CuteDefense.Runtime
             Name=selection.variant!=null?selection.variant.displayName:d.displayName;
             Element=d.element; Special=d.special;
             Kind=d.Kind; stages=selection.variant!=null?selection.variant.Resolve():d.GetStages();
+            if(pricing!=null)
+                for(int i=1;i<stages.Length;i++)
+                    stages[i].node.cost=pricing.Resolve(i+1,stages[i].node.cost);
             if(d is DirectTowerDefinition direct) { Range=direct.range; VerticalRange=direct.verticalRange; }
             if(d is SplashTowerDefinition splash) { Range=splash.range; VerticalRange=splash.verticalRange; }
             if(d is BeamTowerDefinition beam)

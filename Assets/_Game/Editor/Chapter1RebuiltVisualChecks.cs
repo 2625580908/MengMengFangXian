@@ -56,7 +56,7 @@ public static class Chapter1RebuiltVisualChecks
     {
         BuildAndCapture();
         Chapter1MeshClearanceChecks.Run();
-        EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_1.unity");
+        EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_1.unity");
         Chapter1RebuiltPlaythroughChecks.Run();
     }
     public static void MergeAndPlay()
@@ -74,27 +74,27 @@ public static class Chapter1RebuiltVisualChecks
     public static void BuildAndCapture()
     {
         CuteDefense.EditorChapter1.Chapter1RebuiltContentBuilder.BuildRemaining();
-        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_1.unity");
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_1.unity");
         CuteDefense.EditorChapter1.Chapter1RebuiltContentBuilder.EnableSampleProgression();
         Run();
     }
     public static void CaptureAndPlay()
     {
         Run();
-        EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_1.unity");
+        EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_1.unity");
         Chapter1RebuiltPlaythroughChecks.Run();
     }
     public static void Run()
     {
         if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) throw new InvalidOperationException("Omit -nographics for scene review");
         Directory.CreateDirectory(Folder);
-        EditorSceneManager.OpenScene("Assets/_Game/Scenes/Level_4.unity");
+        EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Level_4.unity");
         var table = Object.FindAnyObjectByType<TabletopLevel>(); var baseline = Snapshot(table);
         var originalPosition = table.transform.position; var originalScale = table.transform.localScale; float yaw = table.referenceYaw;
         var bounds = BoundsOf(table); var report = new Report();
         for (int i = 1; i <= 5; i++)
         {
-            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_" + i + ".unity");
+            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_" + i + ".unity");
             table = Object.FindAnyObjectByType<TabletopLevel>(); if (table == null) throw new InvalidOperationException("No tabletop in " + scene.path);
             bounds.Encapsulate(BoundsOf(table));
             var actual = Snapshot(table); var review = new Review { level = i, scene = scene.path, meshObjects = actual.Count, tablePosition = table.transform.position, tableScale = table.transform.localScale };
@@ -117,8 +117,8 @@ public static class Chapter1RebuiltVisualChecks
         }
         report.sharedCenter = bounds.center; report.sharedSize = bounds.size;
         report.corePreserved = report.scenes.All(x => x.coreDifferences.Count == 0 && x.missingScripts == 0);
-        EditorSceneManager.OpenScene("Assets/_Game/Scenes/Level_4.unity"); CaptureSaved("original", bounds, yaw);
-        for (int i = 1; i <= 5; i++) { EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_" + i + ".unity"); CaptureSaved("chapter1-" + i, bounds, yaw); }
+        EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Level_4.unity"); CaptureSaved("original", bounds, yaw);
+        for (int i = 1; i <= 5; i++) { EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_" + i + ".unity"); CaptureSaved("chapter1-" + i, bounds, yaw); }
         File.WriteAllText(Path.Combine(Folder,"saved-scene-review.json"),JsonUtility.ToJson(report,true));
         if (!report.corePreserved) throw new InvalidOperationException("Core original geometry changed or missing scripts; inspect saved-scene-review.json");
         Debug.Log("CH1_REBUILT_VISUAL_PASS saved scenes=5; original core preserved; local changes recorded");

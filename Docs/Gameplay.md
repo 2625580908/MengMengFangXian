@@ -16,11 +16,15 @@
 
 | 项目 | 当前事实与来源 |
 |---|---|
-| 菜单 | [START.unity](../Assets/_Game/Scenes/START.unity)，[Level4DemoMenuEntry](../Assets/_Game/Scripts/Level4Demo/Level4DemoMenuEntry.cs) 加入“参赛演示 · 森林水庭”按钮并加载 `Level_4`。 |
-| 参赛原型 | [Level_4.unity](../Assets/_Game/Scenes/Level_4.unity)，五个固定动物塔、三个二态机关、17 条有向路段。 |
+| 菜单 | [START.unity](../Assets/_Game/Scenes/START.unity) 先显示章节目录，再进入关卡页。第一章「云桥水庭」依次打开 [`Chapter2_1` 至 `Chapter2_4`](Levels/Chapter2/Layout.md)；第二章「森林遗迹」依次打开 `Chapter1_1`、森林水庭 `Level_4`、`Chapter1_3`、`Chapter1_4`。第三章锁定。 |
+| 萌萌图鉴 | 章节目录右上角进入[玩法介绍](Images/FieldGuide-Intro.png)。「守庭萌萌」收录五种防御动物，以森林水庭为技能参照；「来敌档案」收录前两章出场的十五种敌人及变体。从[目录](Images/FieldGuide-Index.png)打开卡片可查看[攻击与搭配](Images/FieldGuide-Penguins.png)或[出没关卡与应对方法](Images/FieldGuide-Boss.png)，返回时保留所在页。 |
+| 参赛原型 | [Level_4.unity](../Assets/_Game/Scenes/PlayableLevels/Level_4.unity)，五个固定动物塔、三个二态机关、17 条有向路段。 |
 | 实际配置 | 场景 `LevelContext.definition` → [Level4OriginalBalance/Level.asset](../Assets/_Game/Data/Level4OriginalBalance/Level.asset)，ID 为 `level4.original.level`。不是旧 `Level4Demo` 或 `Level4Strategy` 配置。 |
 | 资产关系 | Level → Rules、Waves、Deployment、Presentation；Deployment → 五个塔定义及 Slide/Rotor 定义。见 [LevelContext.Initialize/ApplyScene](../Assets/_Game/Scripts/Runtime/LevelContext.cs#L32)。 |
-| 第一章 | `Chapter1_1` 至 `Chapter1_5` 使用森林水庭同款战斗 HUD。点击防御动物打开该塔的升级面板，确认后扣金币；1-1 也可升级，且保留原机关教学与开波条件。 |
+| 第一章 | 1-1 至 1-4 使用同款战斗 HUD。点击防御动物打开升级面板，确认后扣金币；1-1 保留原机关教学与开波条件。1-4 结算后没有下一关；旧 `Chapter1_2`、`Chapter1_5` 保留供独立测试。 |
+| 1-3、1-4 平移梯 | 梯上或接驳道有敌人时也可点击换向。梯上的敌人随梯移动，到位后继续走，中途不跨接缝。出口旁的鳄鱼可选中、升级，并攻击射程内的来敌。 |
+
+[章节目录](Images/CuteDefense-Chapters.png) · [第一章选关页](Images/CuteDefense-Level-Select.png)。在 `START` 场景的 `Chapter1 Menu → Chapter Select Menu` 组件配置章节和关卡；新章节保持 `Unlocked` 关闭即可显示锁定。目录超过三章会自动分页，已开放章节超过四关也可分页。第一章菜单预览图存放在 `Assets/_Game/Art/Branding/LevelPreviews/`；棋盘改版后，用 `-executeMethod LevelSelectPreviewCapture.CaptureAll`（保留图形设备）更新预览。
 
 玩家主要通过机关改变敌人的路线与火力暴露时间。动物塔驻地固定，自动选敌和攻击；可以升级/准备期退一级，不能自由建塔、移动塔位或更换塔种。自由移动、旋转、缩放的是整张空间棋盘。
 
@@ -29,16 +33,16 @@
 状态由 [StatusManager](../Assets/_Game/Scripts/EventSystem/StatusManager.cs) 统一管理，`Preparing → Combat → Preparing ... → Won/Lost`；暂停只改变 `Time.timeScale`，不是单独的 LevelPhase。
 
 1. 进入关卡后初始化生命、金币、全部 Lv1 塔、机关与出怪器；先进入准备期。
-2. 查看下一波预览、调整机关，选择是否升级。每次准备期至少 10 秒，倒计时使用游戏时间，暂停时不会继续。
-3. 时间到后仍要玩家手动开波。必须还有下一波、场上无敌人、出怪器已就绪，并满足当前关卡可能存在的教学条件。
+2. 查看下一波预览、调整机关，选择是否升级。准备期没有倒计时，可以按自己的节奏操作。
+3. 满足开波条件即可手动点击开波。必须还有下一波、场上无敌人、出怪器已就绪、游戏未暂停，并满足当前关卡可能存在的教学条件。
 4. 一波可含多个按本波时间启动的敌人分组；同组依 `gapSeconds` 逐个生成。玩家战中继续操作机关、升级固定塔。
 5. **所有出怪组已发完且场上敌人清空**才算清波。未出完或仍有敌人等待在断路口时，不会提前结算。
-6. 非末波结算一次该波 `clearGold`，再进入最短 10 秒准备期；最后一波清空直接胜利。生命降至 0 则失败并停止出兵。
-7. 当前独立参赛演示的“再玩一次”复用重开本关；重开恢复初始生命、金币、Lv1 和波次。它不是第一章的自动下一关流程。
+6. 非末波结算一次该波 `clearGold` 后立即回到准备期，等待玩家主动开波；最后一波清空直接胜利。生命降至 0 则失败并停止出兵。
+7. 森林水庭结算时，“再玩一次”会重开本关，恢复初始生命、金币、Lv1 和波次；从菜单可重新选择其他关卡。
 
 漏怪也会离开场上敌人列表，因此有剩余生命时漏怪不阻止清波/最终胜利；胜利条件不是必须全杀或满血。生命归零的失败判断先于清波胜利判断。
 
-开波入口是 `StatusManager.TrySpawnARound`，当前游戏时间/暂停菜单约束与 UI 一起工作；如果工具直接调用底层 API，应自行尊重暂停/结算状态，不能仅凭按钮名字认定所有入口都重复检查了 `timeScale`。
+开波入口 `StatusManager.TrySpawnARound` 与 UI 共用开波条件，暂停或结算时不可开波。
 
 ## 4. 金币、生命与升级
 
@@ -89,7 +93,7 @@
 
 ### 路段的精确连接
 
-以下 A/B 分别表示机关 `Alternate=false/true`。表中“条件”是该路段作为后继可用时要求的稳定状态，仍须检查其自身 `mechanism` 是否在运动。路网直接存放在 [Level_4.unity 的 TabletopRouteGraph](../Assets/_Game/Scenes/Level_4.unity#L11574)。
+以下 A/B 分别表示机关 `Alternate=false/true`。表中“条件”是该路段作为后继可用时要求的稳定状态，仍须检查其自身 `mechanism` 是否在运动。路网直接存放在 [Level_4.unity 的 TabletopRouteGraph](../Assets/_Game/Scenes/PlayableLevels/Level_4.unity#L11574)。
 
 | 索引 / 名称 | 条件 / 所属机关 | `next` |
 |---|---|---|
@@ -113,7 +117,7 @@
 
 所有现行段的 `portal=false`、`bypass=-1`、`reverseMechanism=-1`。不要把 `next` 列表顺序当作唯一选路算法：[TabletopRouteGraph.Available/DistanceToEnd/Next](../Assets/_Game/Scripts/Tabletop/TabletopRouteGraph.cs#L303) 在满足条件的后继中选可达终点的最短剩余长度；相等时保留先遇到的段。模型在视觉上接近，不会自动建立拓扑边。路点 `frame + local` 决定真实世界位置，模型与路网必须一起验证。
 
-现行 Level4 的 AdvanceLegacy 不走 ChapterOne 分支的 `LimitAdvance` 身体间距/汇流预约。因此不要把另一分支存在排队算法写成当前 Level4 已有防重叠或容量保证。新布局可表达预期拥堵，但不能假定这一运行分支会自动提供完整交通控制。
+森林水庭出怪间隔是最短等待时间。到点后，出生点还要等前一只怪物的可见模型离开新怪的生成范围；出生点所在转桥运动时也暂缓出怪。此检查只负责刚生成时的间距；怪物进入路线后仍使用原有独立行走规则。
 
 ### 另一个已存在的机制分支：M1 / M5
 
@@ -125,6 +129,10 @@
 | M5 暂存/放行 | 默认容量 4 单位；首个进入者启动 2s 截止，截止自动开始放行，也可在有敌人时提前点击放行。按进入顺序 FIFO，首个最早在进入 `.1s` 后离开，后续至少间隔 `.1s`；全部实际离开后冷却 8s。释放中拒绝新的入场。 |
 | 紧凑 1-1 样板 | `compactChoiceSample` 可以指定较小 sampleCapacity/初始 M1 档位；不可进入时在入口等待并重读玩家当前选择，不自动走旧固定旁路。现行 1-1 开放塔升级；历史样板默认仍可限制升级。 |
 | 历史通用 ChapterOne 路线 | 需要显式设计可用固定旁路；不满足容量/控制条件时可能选择该旁路。不是引擎凭空生成第三条路。拥有身体间距/汇流预约，与当前 Level4 独立行走分支不同。 |
+
+现行 1-3、1-4 的机关不设操作后冷却倒计时。转桥完成且无占用或预留时可再次切换；1-3 暂存闸可空闸试动，有敌人时点击提前放行，仍保留自动放行和队列规则。1-1 继续保留转桥教学与冷却。
+
+1-3、1-4 保留中层和下层两段可平移轨道。点击轨道切换档位并播放音效；接缝随档位对齐。运动时轨道上的敌人随轨道移动，后续敌人在接缝前等候；敌人正在经过会改变长度的固定接驳段时，关联轨道暂缓切换。
 
 这些历史分支不能作为未经确认的新关卡规则。用户已允许现行原型带敌操作机关；若新布局想使用暂存、容量或拒转，应先明确它服务什么玩家决策，再由主 Agent 确认规则与接线，不能因某个类已存在就自动加入需求。
 
@@ -161,10 +169,10 @@ Rokid 首次场景放置会等头部位置与旋转有效，并再等一帧让�
 |---|---|
 | 当前森林水庭已接入 | 五塔自动攻击、线性升级/退级、三机关随时切换、八波经济与胜负、预览/暂停/重开、元素与组合结算、棋盘移动旋转缩放。 |
 | 代码存在但不是本关机制 | `ChapterOneMechanismState` 的 M1 空桥/预留拒转、.6s 转动后 4s 冷却、M5 容量/截止/分批放行；CompactSampleLesson 的教学与禁升级。不能把这些规则套回 Level4。 |
-| 只在其他配置/原型里出现 | Chapter1 五关解锁与 PlayerPrefs 进度、首领容量、其他属性敌人。这些不等于森林水庭本轮实际生成了首领或全部敌人。 |
+| 只在其他配置/原型里出现 | Chapter1 的 PlayerPrefs 通关记录、首领容量、其他属性敌人。这些不等于森林水庭本轮实际生成了首领或全部敌人。 |
 | 不能声明已完成 | 完整十塔/新增动物能力、通用风附着与风扩散、任意科技分支、自由建塔/换塔、自动桌面识别/持久锚点、所有关卡完成最新美术/设备验收。 |
 
-**新关卡先 layout 的技术原因也在这里：当前仍有场景/ID 耦合。** `Level4DemoProfile`、`Level4DemoUI` 只认场景名 `Level_4`；菜单演示按钮也硬加载这个场景。企鹅 `.14/1.68` 易版节奏仅对 `level4.original.level` 读取配置，其他 ID 仍使用 `.2/2.4` 默认。`Chapter1Progress` 只按 `Chapter1_1...5` 管理解锁。把场景复制改名、或只换 LevelDefinition ID，并不能保证原型整套行为自动迁移。布局确认后，主 Agent 应明确选择要复用的行为，再处理这些接线。
+**新关卡先 layout 的技术原因也在这里：当前仍有场景/ID 耦合。** `Level4DemoProfile`、`Level4DemoUI` 只认场景名 `Level_4`。企鹅 `.14/1.68` 易版节奏仅对 `level4.original.level` 读取配置，其他 ID 仍使用 `.2/2.4` 默认。`Chapter1Progress` 按 `Chapter1_1...5` 管理第一章已有记录和战斗内跳转；章节目录的开放状态来自 START 的菜单组件。把场景复制改名、或只换 LevelDefinition ID，并不能保证原型整套行为自动迁移。布局确认后，主 Agent 应明确选择要复用的行为，再处理这些接线。
 
 ## 10. 验证事实与复验入口
 

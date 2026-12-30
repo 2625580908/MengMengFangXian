@@ -23,7 +23,7 @@ public static class Level4ReferenceAudit
     public static void Run()
     {
         if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) throw new InvalidOperationException("Omit -nographics for reference capture");
-        var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Level_4.unity");
+        var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Level_4.unity");
         var table = UnityEngine.Object.FindAnyObjectByType<TabletopLevel>();
         if (table == null) throw new InvalidOperationException("Original Level4 tabletop missing");
         var meshes = table.GetComponentsInChildren<Renderer>(true).Where(x => x.enabled && x.gameObject.activeInHierarchy &&

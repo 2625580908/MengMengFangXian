@@ -18,10 +18,10 @@ namespace CuteDefense.EditorChapter1
 {
     public static class Chapter1RebuiltContentBuilder
     {
-        const string Source = "Assets/_Game/Scenes/Level_4.unity";
+        const string Source = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
         const string Data = "Assets/_Game/Data/Chapter1Rebuilt";
         const string Existing = "Assets/_Game/Data/Chapter1/";
-        static string ScenePath(int level) => "Assets/_Game/Scenes/Chapter1_" + level + ".unity";
+        static string ScenePath(int level) => "Assets/_Game/Scenes/PlayableLevels/Chapter1_" + level + ".unity";
 
         public static void BuildRemaining()
         {

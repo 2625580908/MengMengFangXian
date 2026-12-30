@@ -22,15 +22,17 @@ namespace CuteDefense.Chapter1
         [SerializeField] GameObject settlementPanel;
         [SerializeField] Text settlementSummary;
         [SerializeField] Button settlementRestart, settlementBack;
+        [SerializeField] GameObject victoryPanel, defeatPanel;
+        [SerializeField] Button victoryRetry, victoryBack, defeatRestart, defeatBack;
         [SerializeField] GameObject battleHud, battleSettings, legacyStatusStrip;
         [SerializeField] Button resumeButton;
         [SerializeField] TurretUpgrade towerUpgrade;
         public TurretUpgrade TowerUpgrade => towerUpgrade;
         bool settled;
         TMPro.TMP_Text waveButtonLabel;
-        string waveButtonCaption;
         readonly Dictionary<TMPro.TMP_FontAsset, TMPro.TMP_FontAsset> hudFonts = new();
         bool CompactSample => !mainMenu && CompactSampleLesson.Current != null;
+        bool HasNextLevel => !CompactSample && levelIndex < Chapter1Progress.ReleasedLevelCount;
         public TowerSlotBinding SelectedTower { get; private set; }
         public TabletopMechanism SelectedMechanism { get; private set; }
         void Awake()
@@ -120,7 +122,7 @@ namespace CuteDefense.Chapter1
         static readonly string[] Lessons = {
             "观察鳄鱼Lv1两发与Lv2一发击杀火兵的区别。每关Lv1起步，花100金升Lv2、再花150金升Lv3；战中可升级，准备期可全额退款。",
             "火群走A路章鱼的首爆与0.5秒余爆，单兵可走B路鳄鱼。空桥才能切M1；动作、占满或冷却时来敌走固定A旁路。提前安排下一组来敌。",
-            "火群走A章鱼，风敌走B企鹅与鳄鱼。水冰共存可冻结，企鹅每轮8跳、连续4跳后聚焦，升级下次脉冲生效。M5首人起最多等2秒；首波观察截止，其余来敌可立即放行，超容或冷却走旁路。",
+            "火群走A章鱼，风敌走B企鹅与鳄鱼。水冰共存可冻结，企鹅每轮8跳、连续4跳后聚焦，升级下次脉冲生效。点击暂存闸可提前放行，超容或正在放行时来敌走旁路。",
             "火兵、风群走A路水冰；水兵走B路，半血后会加速。前段削血再接电耳兔，命中前≤50%才触发电弹×2，水电可传导。投入要匹配实际路线。",
             "风首领体量6、漏8生命、免状态减速，冻结和眩晕减半。可投A路鳄鱼＋章鱼，或B路企鹅＋电耳兔；投入必须匹配实际路线。本关没有M5。"
         };
@@ -136,23 +138,35 @@ namespace CuteDefense.Chapter1
                     int level = i + 1;
                     levels[i].onClick.AddListener(() => Chapter1Progress.Load(level));
                     levels[i].interactable = level <= Chapter1Progress.LevelCount;
-                    if (levels[i].transform.Find("State")?.GetComponent<Text>() is Text state)
-                    {
-                        state.text = "可挑战";
-                        state.color = new Color32(39, 105, 73, 255);
-                    }
                 }
-                status.text = "第一章全部开放 · 可任选关卡" + (completed > 0 ? " · 最高通关 1-" + completed : "");
+                status.text = completed > 0 ? $"森林遗迹 · 最高通关 2-{completed}" : "森林遗迹 · 第二章全部开放";
                 return;
             }
-            title.text = "森林遗迹 · 1-" + levelIndex;
+            title.text = "森林遗迹 · 2-" + levelIndex;
             tutorial.text = CompactSample ? CompactSampleLesson.Current.Tutorial : Lesson(levelIndex);
-            startWave.onClick.AddListener(() => { if (Time.timeScale > 0) StatusManager.Current?.TrySpawnARound(); });
+            startWave.onClick.AddListener(StartWaveOrSwitchBridge);
             if (battleHud != null)
             {
                 pause.onClick.AddListener(() => SetBattlePaused(true));
                 waveButtonLabel = startWave.GetComponentInChildren<TMPro.TMP_Text>(true);
-                waveButtonCaption = waveButtonLabel.text;
+                WaveActionCaption.Configure(startWave, waveButtonLabel);
+                if (TabletopLevel.Instance?.ChapterBoardControls == true)
+                {
+                    var hint = new GameObject("Board controls hint", typeof(RectTransform));
+                    hint.layer = startWave.gameObject.layer;
+                    var rect = (RectTransform)hint.transform;
+                    rect.SetParent(startWave.transform, false);
+                    rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
+                    rect.pivot = new Vector2(.5f, 1);
+                    rect.anchoredPosition = new Vector2(0, -8);
+                    rect.sizeDelta = new Vector2(480, 40);
+                    var label = hint.AddComponent<TMPro.TextMeshProUGUI>();
+                    label.font = waveButtonLabel.font;
+                    label.fontSize = 25;
+                    label.alignment = TMPro.TextAlignmentOptions.Center;
+                    label.raycastTarget = false;
+                    label.text = "捏住底板拖动 · 双手分合缩放";
+                }
             }
             else
                 pause.onClick.AddListener(() => { if (!settled) Time.timeScale = Time.timeScale == 0 ? 1 : 0; });
@@ -163,7 +177,19 @@ namespace CuteDefense.Chapter1
                 settlementRestart.onClick.AddListener(Chapter1Progress.Restart);
                 settlementBack.onClick.AddListener(Chapter1Progress.Menu);
             }
-            next.onClick.AddListener(() => { if (!CompactSample && StatusManager.Current?.Phase == LevelPhase.Won && levelIndex < 5) Chapter1Progress.Load(levelIndex + 1); });
+            if (victoryPanel != null)
+            {
+                ChapterSelectMenu.AddVictoryChoice(victoryPanel,victoryRetry,victoryBack);
+                victoryRetry.onClick.AddListener(Chapter1Progress.Restart);
+                victoryBack.onClick.AddListener(Chapter1Progress.Menu);
+            }
+            if (defeatPanel != null)
+            {
+                ChapterSelectMenu.AddVictoryChoice(defeatPanel, defeatRestart, defeatBack);
+                defeatRestart.onClick.AddListener(Chapter1Progress.Restart);
+                defeatBack.onClick.AddListener(Chapter1Progress.Menu);
+            }
+            next.onClick.AddListener(LoadNext);
             for (int i = 0; towerUpgrade == null && !CompactSample && i < towers.Length; i++)
             {
                 int index = i;
@@ -175,6 +201,22 @@ namespace CuteDefense.Chapter1
                 int index = i;
                 operations[i].onClick.AddListener(() => OperateMechanism(index));
             }
+        }
+        void LoadNext()
+        {
+            if (HasNextLevel && StatusManager.Current?.Phase == LevelPhase.Won) Chapter1Progress.Load(levelIndex + 1);
+        }
+        void StartWaveOrSwitchBridge()
+        {
+            var manager = StatusManager.Current;
+            if (Time.timeScale <= 0 || manager == null || manager.Phase != LevelPhase.Preparing) return;
+            var lesson = CompactSampleLesson.Current;
+            if (lesson != null && !lesson.CanStartRound)
+            {
+                if (lesson.CanSwitchDuringPreparation) lesson.mechanism.Activate(lesson.mechanism.id);
+                return;
+            }
+            manager.TrySpawnARound();
         }
         public void OpenBattleSettings()
         {
@@ -217,36 +259,49 @@ namespace CuteDefense.Chapter1
             if (finished && !settled)
             {
                 settled = true;
+                bool won = manager.Phase == LevelPhase.Won;
                 if (towerUpgrade != null) towerUpgrade.CloseUpgradeMenu();
-                if (manager.Phase == LevelPhase.Won && !CompactSample) Chapter1Progress.Complete(levelIndex);
+                if (won && !CompactSample) Chapter1Progress.Complete(levelIndex);
+                GameObject resultPanel = won ? victoryPanel : defeatPanel;
                 if (settlementPanel != null)
                 {
-                    bool won = manager.Phase == LevelPhase.Won;
-                    result.text = won ? "胜利" : "基地失守";
-                    settlementSummary.text = won ? $"已完成全部 {LevelStatus.TotalRound} 波 · 剩余生命 {LevelStatus.Lives}" : "可以再试一次，或返回选关";
                     foreach (var panel in battleOnlyPanels) panel.SetActive(false);
-                    settlementPanel.SetActive(true);
+                    if (resultPanel == null)
+                    {
+                        result.text = won ? "胜利" : "基地失守";
+                        settlementSummary.text = won ? $"已完成全部 {LevelStatus.TotalRound} 波 · 剩余生命 {LevelStatus.Lives}" : "可以再试一次，或返回选关";
+                        resultPanel = settlementPanel;
+                    }
                 }
-                if (battleHud != null) battleHud.SetActive(false);
-                if (legacyStatusStrip != null) legacyStatusStrip.SetActive(true);
+                if (resultPanel != null)
+                {
+                    resultPanel.SetActive(true);
+                    TabletopLevel.Instance?.PlaceSettlement(resultPanel);
+                }
+                // Some scenes keep the result canvases under the HUD. Their modal CanvasGroups hide the battle UI.
+                if (battleHud != null && (resultPanel == null || !resultPanel.transform.IsChildOf(battleHud.transform)))
+                    battleHud.SetActive(false);
+                if (legacyStatusStrip != null) legacyStatusStrip.SetActive(resultPanel == null);
                 Time.timeScale = 0;
             }
             string phase = manager.Phase == LevelPhase.Preparing ? "准备" : manager.Phase == LevelPhase.Combat ? "战斗" : manager.Phase == LevelPhase.Won ? "胜利" : "失败";
             status.text = $"{phase} · 第{LevelStatus.Round}/{LevelStatus.TotalRound}波 · 金币 {LevelStatus.Money} · 生命 {LevelStatus.Lives}/{LevelContext.Current.Config.StartLives}" +
-                (manager.Phase == LevelPhase.Preparing ? (manager.PreparationRemaining > 0 ? $" · 最短准备剩余 {manager.PreparationRemaining:0.0}s" : manager.CanStartRound ? " · 可手动开波" : (CompactSample ? " · 先选教学档位并等待桥恢复" : " · 等待出兵器就绪")) : "") +
+                (manager.Phase == LevelPhase.Preparing && Time.timeScale > 0 ? (manager.CanStartRound ? " · 可手动开波" : CompactSample ? " · 先选教学档位并等待桥恢复" : " · 等待出兵器就绪") : "") +
                 (Time.timeScale == 0 && !finished ? " · 已暂停" : "") +
-                (finished ? (manager.Phase == LevelPhase.Won && levelIndex < 5 && !CompactSample ? " · 可下一关/重开/返回" : " · 可重开或返回") : CompactSample && towerUpgrade == null ? " · 塔固定，仅操作机关" : LevelStatus.CanRefund ? " · 可升级/全额退款" : " · 可升级/不可退款");
-            startWave.interactable = manager.CanStartRound && Time.timeScale > 0;
+                (finished ? (manager.Phase == LevelPhase.Won && HasNextLevel ? " · 可下一关/重开/返回" : " · 可重开或返回") : CompactSample && towerUpgrade == null ? " · 塔固定，仅操作机关" : LevelStatus.CanRefund ? " · 可升级/全额退款" : " · 可升级/不可退款");
+            var lesson = CompactSampleLesson.Current;
+            bool needsBridge = manager.Phase == LevelPhase.Preparing && lesson != null && !lesson.CanStartRound;
+            startWave.interactable = Time.timeScale > 0 &&
+                (manager.CanStartRound || (waveButtonLabel != null && needsBridge && lesson.CanSwitchDuringPreparation));
             pause.interactable = !finished;
             if (waveButtonLabel != null)
             {
-                var caption = manager.PreparationRemaining > 0 ? Mathf.CeilToInt(manager.PreparationRemaining) + "s" : waveButtonCaption;
-                if (waveButtonLabel.text != caption) waveButtonLabel.text = caption;
+                WaveActionCaption.Set(waveButtonLabel, LevelStatus.Round, needsBridge ? lesson.PreparationHint : null);
             }
             else if (!finished) pause.GetComponentInChildren<Text>().text = Time.timeScale == 0 ? "继续" : "暂停";
-            next.gameObject.SetActive(!CompactSample && manager.Phase == LevelPhase.Won && levelIndex < 5);
+            next.gameObject.SetActive(HasNextLevel && manager.Phase == LevelPhase.Won);
             if (settlementPanel == null)
-                result.text = !finished ? "" : manager.Phase == LevelPhase.Lost ? "基地失守 · 重开本关或返回选关" : CompactSample ? "1-1样板完成，可重开/返回" : levelIndex == Chapter1Progress.LevelCount ? "本关胜利 · 可返回选关" : "本关胜利 · 可前往下一关";
+                result.text = !finished ? "" : manager.Phase == LevelPhase.Lost ? "基地失守 · 重开本关或返回选关" : CompactSample ? "样板完成，可重开/返回" : HasNextLevel ? "本关胜利 · 可前往下一关" : "本关胜利 · 可返回选关";
             var waves = LevelContext.Current.definition.waves.rounds;
             var text = new StringBuilder();
             if (LevelStatus.Round < waves.Length)
@@ -272,6 +327,7 @@ namespace CuteDefense.Chapter1
                 refunds[i].interactable = LevelStatus.CanRefund && tower.Level > 1;
             }
             text.Clear();
+            bool showMechanismTimers = TabletopLevel.Instance?.ImmediateChapterMechanisms != true;
             for (int i = 0; i < mechanismBindings.Length; i++)
             {
                 var mechanism = mechanismBindings[i];
@@ -284,8 +340,10 @@ namespace CuteDefense.Chapter1
                 string action = finished ? "结算中不可操作" : Time.timeScale <= 0 ? "已暂停，恢复后操作" : mechanism.IsMoving ? (CompactSample ? "转动中，来敌在W等待" : "切换中，来敌走旁路") : mechanism.RemainingCooldown > 0 ? (CompactSample ? "恢复中，来敌在W等待" : "冷却中，来敌走旁路") : mechanism.chapterOneKind == ChapterOneMechanismKind.M1 ? (mechanism.OccupiedUnits + mechanism.ReservedUnits > 0 ? "有人或通道已预留，不可切" : "空桥可切换") : mechanism.IsReleasing ? "按队列放行，后来者直通" : mechanism.OccupiedUnits > 0 ? "可提前放行" : "等待来敌";
                 string occupancy = mechanism.chapterOneKind == ChapterOneMechanismKind.M1 ? $"入口预留{mechanism.ReservedUnits} · 桥面{mechanism.OccupiedUnits} · 总{mechanism.ReservedUnits + mechanism.OccupiedUnits}/{mechanism.Capacity}" : $"闸内{mechanism.OccupiedUnits}/{mechanism.Capacity}";
                 text.Append((mechanism == SelectedMechanism ? "已选中 · " : "") + $"{mechanism.chapterOneKind} · {occupancy} · " +
-                    (mechanism.chapterOneKind == ChapterOneMechanismKind.M1 ? (mechanism.Alternate ? "B路" : "A路") : $"截止剩余{mechanism.RemainingHold:0.0}s") +
-                    $" · 冷却{mechanism.RemainingCooldown:0.0}s\n{action} · 操作：{Rejection(mechanism.LastOperationRejection)} · 入场：{Rejection(mechanism.LastEntryRejection)}" + (mechanism.ExitBlocked ? " · 出口阻塞" : "") + "\n");
+                    (mechanism.chapterOneKind == ChapterOneMechanismKind.M1 ? (mechanism.Alternate ? "B路" : "A路") :
+                        showMechanismTimers ? $"截止剩余{mechanism.RemainingHold:0.0}s" : "暂存闸") +
+                    (showMechanismTimers ? $" · 冷却{mechanism.RemainingCooldown:0.0}s" : "") +
+                    $"\n{action} · 操作：{Rejection(mechanism.LastOperationRejection)} · 入场：{Rejection(mechanism.LastEntryRejection)}" + (mechanism.ExitBlocked ? " · 出口阻塞" : "") + "\n");
                 operations[i].interactable = !finished && Time.timeScale > 0 && (CompactSample || !(levelIndex == 1 && mechanism.chapterOneKind == ChapterOneMechanismKind.M1));
             }
             mechanisms.text = text.ToString();

@@ -23,7 +23,7 @@ public static class Chapter1MeshClearanceChecks
         var report = new Report();
         for (int level=2;level<=5;level++)
         {
-            EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_"+level+".unity");
+            EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_"+level+".unity");
             var table=Object.FindAnyObjectByType<TabletopLevel>();
             float radius=table.GetComponent<LevelContext>().definition.waves.rounds.SelectMany(x=>x.groups).Max(x=>x.enemy.Resolve().bodyRadius);
             var obstacles=new List<Obstacle>();

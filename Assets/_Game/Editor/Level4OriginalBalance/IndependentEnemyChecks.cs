@@ -57,6 +57,7 @@ public static class IndependentEnemyChecks
         {
             var root = new GameObject("Independent follower fixture"); SceneManager.MoveGameObjectToScene(root, scene);
             table = root.AddComponent<TabletopLevel>(); graph = root.AddComponent<TabletopRouteGraph>(); table.Graph = graph; Call(table, "Awake");
+            table.poolRoot = table.transform;
             table.transform.SetPositionAndRotation(new Vector3(1, .8f, 2), Quaternion.Euler(0, 37, 0)); table.transform.localScale = Vector3.one * .064f;
             var profile = root.AddComponent<Level4DemoProfile>(); Call(profile, "Awake"); Check(Level4DemoProfile.Active, "Actual demo profile is active");
             TabletopRouteGraph.Road Road(Vector3 start, Vector3 end, params int[] next) => new TabletopRouteGraph.Road { next = next, points = new[] {
@@ -107,8 +108,12 @@ public static class IndependentEnemyChecks
             Equal(back.Distance, .425f, "A body's own wet slow still applies"); back.Slow(1); back.Advance(.5f, now);
             Equal(back.Distance, .675f, "Its explicit slow still applies independently"); Clear();
 
-            front = Follower(0, 0); front.Paused = true; graph.Register(front);
-            Check(!graph.CanSpawn(0, .22f, 0), "Fixture has a genuinely occupied source");
+            front = Follower(0, .55f); front.Paused = true; graph.Register(front);
+            var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            SceneManager.MoveGameObjectToScene(body, scene);
+            body.transform.SetParent(front.transform, false);
+            body.transform.localScale = new Vector3(.5f, .6f, .8f);
+            Check(graph.CanSpawn(0, .22f, 0), "Body radius alone would admit the next enemy");
             var context = New("Inactive source context", false).AddComponent<LevelContext>();
             var point = New("Source binding").AddComponent<SpawnPointBinding>(); point.spawnPointId = "entry"; point.roadIndex = 0;
             ((Dictionary<string, SpawnPointBinding>)typeof(LevelContext).GetField("spawnPoints", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(context)).Add("entry", point);
@@ -117,7 +122,12 @@ public static class IndependentEnemyChecks
             var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(OriginalLevel4Data.Data + "/WindRunner.asset");
             Check(definition != null, "Use the real configured enemy definition");
             var wave = new Wave { configuredEnemy = new ResolvedEnemy(new EnemySelection { definition = definition }), spawnPointId = "entry" };
-            Check((bool)Call(spawner, "CanSpawnConfigured", wave), "Demo source remains eligible while the preceding enemy is stopped at entry"); Clear();
+            Check(!(bool)Call(spawner, "CanSpawnConfigured", wave), "Visible model overlap holds the next spawn past the nominal interval");
+            front.Paused = false; front.Advance(.5f, now);
+            Check((bool)Call(spawner, "CanSpawnConfigured", wave), "Spawn resumes after the visible model clears");
+            graph.roads[0].mechanism = 2; graph.Begin(2);
+            Check(!(bool)Call(spawner, "CanSpawnConfigured", wave), "Source waits during rotor movement");
+            graph.Complete(2, false); graph.roads[0].mechanism = -1; Clear();
 
             profile.enabled = false; graph.chapterOneRules = true;
             front = Follower(0, 0); front.Advance(1, now); Check(front.GetComponent<EnemyBase>().TryControl(20, now), "ChapterOne leader is actually controlled");

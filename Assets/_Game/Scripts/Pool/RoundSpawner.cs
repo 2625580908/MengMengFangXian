@@ -18,6 +18,7 @@ public class RoundSpawner : MonoBehaviour
     }
 
     public RoundList roundList;
+    [Min(.01f)] public float legacyHealthScale = 1f, legacySpeedScale = 1f;
 
     [Header("Test parameter, ignore")]
     public int roundNum = 0;
@@ -153,13 +154,64 @@ public class RoundSpawner : MonoBehaviour
     }
 
     private Dictionary<string, GameObject> prefabCache = new Dictionary<string, GameObject>();
+    readonly Dictionary<GameObject, Bounds> sourceMeshBounds = new Dictionary<GameObject, Bounds>();
+    readonly List<Renderer> sourceRenderers = new List<Renderer>();
 
     bool CanSpawnConfigured(Wave wave)
     {
-        if (Level4DemoProfile.Active || wave.configuredEnemy == null) return true;
+        if (wave.configuredEnemy == null) return true;
         var stats = wave.configuredEnemy.Stats;
-        return TabletopLevel.Instance.Graph.CanSpawn(dataContext.SpawnPoint(wave.spawnPointId).roadIndex,
-            stats.bodyRadius > 0 ? stats.bodyRadius : .2f, stats.floorId);
+        int road = dataContext.SpawnPoint(wave.spawnPointId).roadIndex;
+        var table = TabletopLevel.Instance;
+        if (Level4DemoProfile.Active) return IsForestSourceClear(table, road, wave.configuredEnemy);
+        return table.Graph.CanSpawn(road, stats.bodyRadius > 0 ? stats.bodyRadius : .2f, stats.floorId);
+    }
+
+    bool IsForestSourceClear(TabletopLevel table, int road, CuteDefense.Runtime.ResolvedEnemy next)
+    {
+        var graph = table.Graph;
+        // The spawn pose must agree with EnemyPathFollower.ApplyPose.
+        if (graph.IsMoving(graph.roads[road].mechanism)) return false;
+        Vector3 start = graph.Sample(road, 0);
+        Vector3 direction = graph.Sample(road, .03f) - start;
+        Vector3 up = table.transform.up;
+        var pose = Quaternion.LookRotation(direction, up);
+        var toSource = Matrix4x4.TRS(start + up * TabletopLevel.Metres(next.Stats.hoverHeight), pose, Vector3.one).inverse;
+        var prefab = next.Prefab;
+        if (!sourceMeshBounds.TryGetValue(prefab, out Bounds local))
+        {
+            prefab.GetComponentsInChildren(false, sourceRenderers);
+            local = new Bounds(Vector3.zero, Vector3.zero);
+            foreach (var renderer in sourceRenderers)
+                if (IsBodyMesh(renderer))
+                    local.Encapsulate(TransformBounds(renderer.localBounds, prefab.transform.worldToLocalMatrix * renderer.localToWorldMatrix));
+            sourceMeshBounds.Add(prefab, local);
+        }
+        Vector3 scale = Vector3.Scale(table.poolRoot.lossyScale, prefab.transform.localScale) * next.Stats.sizeMultiplier;
+        var incoming = TransformBounds(local, Matrix4x4.Scale(scale));
+        incoming.Expand(TabletopLevel.Metres(.1f)); // A visible gap of .05 tabletop units on each side.
+        foreach (var enemy in LevelStatus.EnemyBaseList)
+        {
+            if (enemy == null || enemy.isdead || !enemy.gameObject.activeInHierarchy) continue;
+            enemy.GetComponentsInChildren(false, sourceRenderers);
+            foreach (var renderer in sourceRenderers)
+                if (IsBodyMesh(renderer) && incoming.Intersects(TransformBounds(renderer.localBounds, toSource * renderer.localToWorldMatrix)))
+                    return false;
+        }
+        return true;
+    }
+
+    static bool IsBodyMesh(Renderer renderer) => renderer.enabled && (renderer is MeshRenderer || renderer is SkinnedMeshRenderer);
+
+    static Bounds TransformBounds(Bounds bounds, Matrix4x4 matrix)
+    {
+        var e = bounds.extents;
+        Vector3 x = matrix.MultiplyVector(Vector3.right * e.x);
+        Vector3 y = matrix.MultiplyVector(Vector3.up * e.y);
+        Vector3 z = matrix.MultiplyVector(Vector3.forward * e.z);
+        Vector3 extent = new Vector3(Mathf.Abs(x.x) + Mathf.Abs(y.x) + Mathf.Abs(z.x),
+            Mathf.Abs(x.y) + Mathf.Abs(y.y) + Mathf.Abs(z.y), Mathf.Abs(x.z) + Mathf.Abs(y.z) + Mathf.Abs(z.z));
+        return new Bounds(matrix.MultiplyPoint3x4(bounds.center), extent * 2);
     }
     void SpawnConfiguredEnemy(Wave wave)
     {
@@ -186,7 +238,22 @@ public class RoundSpawner : MonoBehaviour
             }
         }
 
-        GameObject obj = poolManager.SpawnFromSubPool(prefabName, startPoint.transform);
+        GameObject obj;
+        if (legacyHealthScale == 1f && legacySpeedScale == 1f)
+            obj = poolManager.SpawnFromSubPool(prefabName, startPoint.transform);
+        else
+        {
+            var prefab = prefabCache[prefabName];
+            var baseline = prefab.GetComponent<EnemyBase>();
+            obj = poolManager.SpawnFromSubPool(prefab, startPoint.transform, instance =>
+            {
+                var enemy = instance.GetComponent<EnemyBase>();
+                enemy.startHealth = baseline.startHealth * legacyHealthScale;
+                enemy.speed = baseline.speed * legacySpeedScale;
+                enemy.agent = instance.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                enemy.agent.speed = enemy.speed;
+            });
+        }
         obj.transform.SetParent(TabletopLevel.Instance != null ? TabletopLevel.Instance.poolRoot : startPoint.transform, true);
 
         if (obj.TryGetComponent<EnemyBase>(out EnemyBase enemy))

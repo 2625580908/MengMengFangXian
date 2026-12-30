@@ -5,12 +5,14 @@ public sealed class TabletopTarget : MonoBehaviour
     public Renderer[] renderers;
     public Mesh[] outlineMeshes;
     public Transform aimAnchor;
+    [System.NonSerialized] public float outlineUnitsPerMetre = 1;
     MaterialPropertyBlock outlineBlock;
     Material outlineMaterial;
     Material maskMaterial;
     Renderer[] outlines;
     Renderer[] masks;
     bool shown;
+    public bool Selected { get; set; }
     int hoveredFrame = -10;
     TextMesh label;
     float Remaining
@@ -74,7 +76,7 @@ public sealed class TabletopTarget : MonoBehaviour
     void LateUpdate()
     {
         float remaining = Remaining;
-        bool hovered = hoveredFrame >= Time.frameCount - 1;
+        bool hovered = Selected || hoveredFrame >= Time.frameCount - 1;
         if (outlines != null)
         {
             if (hovered != shown)
@@ -86,8 +88,8 @@ public sealed class TabletopTarget : MonoBehaviour
             if (hovered)
             {
                 if (outlineBlock == null) outlineBlock = new MaterialPropertyBlock();
-                outlineBlock.SetColor("_OutlineColor", Color);
-                outlineBlock.SetFloat("_OutlineWidth", .0023f + .00025f * Mathf.Sin(Time.unscaledTime * 8f));
+                outlineBlock.SetColor("_OutlineColor", Selected ? new Color(1f, .82f, .32f) : Color);
+                outlineBlock.SetFloat("_OutlineWidth", outlineUnitsPerMetre*(.0023f + .00025f * Mathf.Sin(Time.unscaledTime * 8f)));
                 foreach (var outline in outlines) if (outline != null) outline.SetPropertyBlock(outlineBlock);
             }
         }

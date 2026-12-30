@@ -22,6 +22,7 @@ public sealed class Level4DemoUI : MonoBehaviour
     TurretUpgrade legacyUpgrade;
     ButtonMaster legacyButtons;
     TMP_FontAsset runtimeFont;
+    TMP_Text waveCaption;
     readonly Dictionary<TMP_FontAsset, TMP_FontAsset> legacyFonts = new Dictionary<TMP_FontAsset, TMP_FontAsset>();
     readonly Dictionary<Material, Material> legacyTextMaterials = new Dictionary<Material, Material>();
 
@@ -38,6 +39,11 @@ public sealed class Level4DemoUI : MonoBehaviour
         var buttons = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .Where(x => x.gameObject.scene == gameObject.scene).ToArray();
         WaveButton = buttons.FirstOrDefault(x => x.name == "NextRoundButton");
+        if (WaveButton)
+        {
+            waveCaption = WaveButton.GetComponentInChildren<TMP_Text>(true);
+            WaveActionCaption.Configure(WaveButton, waveCaption);
+        }
         UpgradeButton = legacyUpgrade != null ? legacyUpgrade.UpgradeButtonUI.GetComponent<Button>() : null;
         RestartButton = buttons.FirstOrDefault(x => Calls(x, "OnRestart") && legacyButtons != null && legacyButtons.WinUI != null && x.transform.IsChildOf(legacyButtons.WinUI.transform))
             ?? buttons.FirstOrDefault(x => Calls(x, "OnRestart"));
@@ -153,6 +159,7 @@ public sealed class Level4DemoUI : MonoBehaviour
     void Refresh()
     {
         if (WaveButton != null) WaveButton.interactable = StatusManager.Current != null && StatusManager.Current.CanStartRound;
+        WaveActionCaption.Set(waveCaption, LevelStatus.Round);
         if (legacyUpgrade != null) legacyUpgrade.RefreshSelection();
     }
     public static Bounds MeasureBoard(TabletopLevel level)

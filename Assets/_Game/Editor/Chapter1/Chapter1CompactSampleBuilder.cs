@@ -15,7 +15,7 @@ namespace CuteDefense.EditorChapter1
 {
     public static class Chapter1CompactSampleBuilder
     {
-        const string Source="Assets/_Game/Scenes/Level_4.unity", Target="Assets/_Game/Scenes/Chapter1_1.unity";
+        const string Source="Assets/_Game/Scenes/PlayableLevels/Level_4.unity", Target="Assets/_Game/Scenes/PlayableLevels/Chapter1_1.unity";
         const string Data="Assets/_Game/Data/Chapter1CompactSample", Art="Assets/_Game/Art/Environment/CH01_Forest/Chapter1CompactSample";
         const string Existing="Assets/_Game/Data/Chapter1/";
         static readonly Vector3 S=new Vector3(0,2.4f,-2.2f), W=new Vector3(0,2.4f,-1.2f), I=new Vector3(0,2.4f,-.7f),

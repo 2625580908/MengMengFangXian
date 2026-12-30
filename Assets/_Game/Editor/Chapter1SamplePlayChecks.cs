@@ -20,7 +20,7 @@ using Object = UnityEngine.Object;
 [InitializeOnLoad]
 public static class Chapter1SamplePlayChecks
 {
-    const string Source = "Assets/_Game/Scenes/Level_4.unity", Sample = "Assets/_Game/Scenes/Chapter1_1.unity";
+    const string Source = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity", Sample = "Assets/_Game/Scenes/PlayableLevels/Chapter1_1.unity";
     const string Active = "Chapter1SamplePlayChecks.Active", Key = "CuteDefense.Chapter1.Completed";
     const double WallLimit = 900, TransitionLimit = 30;
     const float WaveLimit = 240;
@@ -191,7 +191,7 @@ public static class Chapter1SamplePlayChecks
         ui = found; tower = ui.towers[0]; manager = status;
         Check(tower.Config != null && tower.Config.Special == Chapter1TowerSpecial.Crocodile, "slot.exit is not the configured crocodile");
         Check(data.Config.StartMoney == 120 && data.Config.StartLives == 8 && LevelStatus.Money == 120 && LevelStatus.Lives == 8, "Expected configured and actual 120 gold / 8 lives");
-        Check(tower.Level == 1 && tower.Refund == 0 && LevelStatus.Round == 0 && LevelStatus.EnemyBaseList.Count == 0 && manager.Phase == LevelPhase.Preparing && manager.PreparationRemaining > 9.5f, "Fresh scene/restart retained state or skipped preparation");
+        Check(tower.Level == 1 && tower.Refund == 0 && LevelStatus.Round == 0 && LevelStatus.EnemyBaseList.Count == 0 && manager.Phase == LevelPhase.Preparing, "Fresh scene/restart retained state or skipped preparation");
         Check(data.definition.waves.rounds.Length == 3, "Sample must use three real rounds");
         Check(ui.operations.All(x => x == null || !x.gameObject.activeInHierarchy || !x.interactable)
             && !Object.FindObjectsByType<SwitchPathTrigger>(FindObjectsInactive.Include, FindObjectsSortMode.None).Any(x => x.isActiveAndEnabled), "Sample still exposes mechanism operations");
@@ -201,11 +201,11 @@ public static class Chapter1SamplePlayChecks
             && !Object.FindObjectsByType<TurrentAOE>(FindObjectsSortMode.None).Any(x => x.isActiveAndEnabled), "Another tower combat script remains operable");
         if (report.stage == "restart")
         {
-            report.restartReset = true; Trace("restart-reset", "New manager; Lv1/zero principal/120 gold/8 lives/round0/empty field/ten-second preparation"); Finish(null); return;
+            report.restartReset = true; Trace("restart-reset", "New manager; Lv1/zero principal/120 gold/8 lives/round0/empty field/manual preparation"); Finish(null); return;
         }
         report.definition = AssetDatabase.GetAssetPath(data.definition); report.definitionHash = AssetDatabase.GetAssetDependencyHash(report.definition).ToString();
         report.waveConfig = JsonUtility.ToJson(data.definition.waves); report.initialChecked = true;
-        SelectTower(); preparingAt = Time.time - (10 - manager.PreparationRemaining);
+        SelectTower();
         spawners = Object.FindObjectsByType<RoundSpawner>(FindObjectsSortMode.None); Check(spawners.Length == 1, "Expected one real spawner");
         spawners[0].ConfiguredEnemySpawned += Spawned;
         int before = LevelStatus.Round; Click(ui.startWave, "early-start-negative-probe", true);
@@ -234,11 +234,10 @@ public static class Chapter1SamplePlayChecks
         if (prepared != LevelStatus.Round)
         {
             if (wave != null) EndWave("cleared"); prepared = LevelStatus.Round;
-            wave = new WaveResult { number = prepared + 1, expected = LevelContext.Current.definition.waves.rounds[prepared].groups.Sum(x => x.count), preparationRemaining = manager.PreparationRemaining };
-            report.waves.Add(wave); preparingAt = Time.time - (10 - manager.PreparationRemaining); Trace("preparing", "Next wave " + wave.number);
+            wave = new WaveResult { number = prepared + 1, expected = LevelContext.Current.definition.waves.rounds[prepared].groups.Sum(x => x.count) };
+            report.waves.Add(wave); preparingAt = Time.time; Trace("preparing", "Next wave " + wave.number);
         }
         if (!manager.CanStartRound || !ui.startWave.interactable) return;
-        Check(Time.time - preparingAt >= 9.98f, "Preparation lasted less than ten game seconds");
         wave.preparationSeconds = Time.time - preparingAt; wave.startGold = LevelStatus.Money; wave.startLives = LevelStatus.Lives; combatAt = Time.time;
         Click(ui.startWave, "manual-start"); Check(manager.Phase == LevelPhase.Combat && LevelStatus.Round == wave.number, "Start button did not start the expected actual round");
     }
@@ -372,7 +371,7 @@ public static class Chapter1SamplePlayChecks
         public List<string> failures = new List<string>(), runtimeErrors = new List<string>(), editorInfrastructureErrors = new List<string>();
     }
     [Serializable] sealed class ArtRecord { public string path, mesh; public string[] materials; public Vector3 position, scale; public Quaternion rotation; }
-    [Serializable] sealed class WaveResult { public int number, expected, spawned, startGold, startLives, endGold, endLives; public float preparationRemaining, preparationSeconds, gameSeconds; public string outcome = "running"; }
+    [Serializable] sealed class WaveResult { public int number, expected, spawned, startGold, startLives, endGold, endLives; public float preparationSeconds, gameSeconds; public string outcome = "running"; }
     [Serializable] sealed class TraceEntry { public string utc, action, detail, phase; public int frame, round, gold, lives, enemies; public float time; }
     sealed class EnemySample { public int version; public float health; public Vector3 position; }
 }

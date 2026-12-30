@@ -96,7 +96,7 @@ public static class Chapter1RebuiltPlaythroughChecks
         catch (Exception e) { Finish(e.ToString()); }
     }
 
-    static string ScenePath(int index) => "Assets/_Game/Scenes/" + Chapter1Progress.SceneName(index) + ".unity";
+    static string ScenePath(int index) => "Assets/_Game/Scenes/PlayableLevels/" + Chapter1Progress.SceneName(index) + ".unity";
     static double Now => EditorApplication.timeSinceStartup;
     static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
     static void Hook()
@@ -165,9 +165,16 @@ public static class Chapter1RebuiltPlaythroughChecks
             if (report.stage == "WaitingMenu") { MenuReady(); return; }
             if (report.stage == "FinalNoLoop")
             {
-                Require(SceneManager.GetActiveScene().name == "Chapter1_5" && ReferenceEquals(StatusManager.Current, manager) && manager.Phase == LevelPhase.Won, "Final next button reloaded or left the terminal level");
+                Require(SceneManager.GetActiveScene().name == Chapter1Progress.SceneName(report.expectedLevel) &&
+                    ReferenceEquals(StatusManager.Current, manager) && manager.Phase == LevelPhase.Won, "Final next button reloaded or left the terminal level");
                 if (Time.frameCount - finalFrame < 3) return;
                 report.finalNoSelfLoop = true; Record("final-next-hidden-no-op", "Same terminal manager survived three actual frames");
+                if (report.expectedLevel == Chapter1Progress.ReleasedLevelCount)
+                {
+                    RestorePrefs();
+                    RequestFixture(Chapter1Progress.LevelCount, "primary", "unlisted-level-direct-fixture");
+                    return;
+                }
                 report.stage = "WaitingMenu"; requestedAt = Now; Click(ui.back, "return-menu"); Save(); return;
             }
             if (report.stage == "WaitingLevel" || report.stage == "WaitingRestart") { AwaitLevel(); return; }
@@ -191,13 +198,12 @@ public static class Chapter1RebuiltPlaythroughChecks
         if (report.stage == "WaitingRestart" && ReferenceEquals(status, previousManager)) return;
         Require(status.Phase == LevelPhase.Preparing && LevelStatus.Round == 0 && LevelStatus.EnemyBaseList.Count == 0, "Fresh scene retained combat, rounds or enemies");
         Require(LevelStatus.Money == data.Config.StartMoney && LevelStatus.Lives == data.Config.StartLives && found.towers.All(x => x.Level == 1 && x.Refund == 0), "Fresh scene retained money, tower levels or paid principal");
-        Require(status.PreparationRemaining > 9.5f, "Fresh scene skipped the initial ten-second preparation");
         ui = found; manager = status; context = data;
         Require(ui.mechanismBindings.All(x => x.OccupiedUnits == 0 && x.ReservedUnits == 0), "Fresh level/restart retained mechanism reservations or bridge occupancy");
         if (report.stage == "WaitingRestart")
         {
             Require(!ReferenceEquals(manager, previousManager), "Restart retained the previous manager instance");
-            report.lossRestartReset = true; Record("loss-restart-reset", "Real restart: Lv1, zero principal, configured money/lives, round0, no enemies, no mechanism reservations/occupancy, ten-second preparation");
+            report.lossRestartReset = true; Record("loss-restart-reset", "Real restart: Lv1, zero principal, configured money/lives, round0, no enemies, no mechanism reservations/occupancy, manual preparation");
             if (report.mode == "loss-probe") Evaluate(); else ContinueAfterLoss(report.expectedLevel + 1);
             return;
         }
@@ -242,8 +248,8 @@ public static class Chapter1RebuiltPlaythroughChecks
             Require(ui.mechanismBindings.All(x => x.OccupiedUnits == 0 && x.ReservedUnits == 0), "Clear field retained mechanism reservations/occupancy");
             preparedRound = LevelStatus.Round;
             var round = context.definition.waves.rounds[preparedRound];
-            wave = new WaveRun { number = preparedRound + 1, id = round.id, expectedSpawns = round.groups.Sum(x => x.count), preparationObserved = manager.PreparationRemaining };
-            level.waves.Add(wave); preparationBegan = Time.time - (10f - manager.PreparationRemaining);
+            wave = new WaveRun { number = preparedRound + 1, id = round.id, expectedSpawns = round.groups.Sum(x => x.count) };
+            level.waves.Add(wave); preparationBegan = Time.time;
             Record("preparation", "Next wave " + wave.number);
             investmentPriorities = new List<string>();
             foreach (var group in round.groups)
@@ -253,10 +259,6 @@ public static class Chapter1RebuiltPlaythroughChecks
             preparationStep = report.mode == "primary" ? "refund" : "invest"; investmentTarget = 2;
             if (report.mode == "loss-probe") investmentPriorities = wave.number == 1 ? new List<string> { "A.crocodile" } : new List<string>();
             routeGroup = 0; retryRouteAt = 0;
-            int before = LevelStatus.Round;
-            Require(!manager.CanStartRound && manager.PreparationRemaining > 0, "New preparation was already startable");
-            Click(ui.startWave, "early-start-negative-probe", true);
-            Require(manager.Phase == LevelPhase.Preparing && LevelStatus.Round == before, "Early manual start bypassed the minimum preparation");
             return;
         }
         // At most one economy button per actual frame lets Chapter1UI.Update refresh its real interactable state.
@@ -304,7 +306,6 @@ public static class Chapter1RebuiltPlaythroughChecks
             return;
         }
         if (!manager.CanStartRound || !ui.startWave.interactable) return;
-        Require(Time.time - preparationBegan >= 9.98f, "Preparation was shorter than ten game seconds");
         wave.preparationElapsed = Time.time - preparationBegan; wave.startMoney = LevelStatus.Money; wave.startLives = LevelStatus.Lives;
         wave.investment = string.Join(", ", ui.towers.Select(x => x.slotId + "=Lv" + x.Level));
         waveBegan = Time.time; wave.startedGameTime = Time.time;
@@ -632,7 +633,7 @@ public static class Chapter1RebuiltPlaythroughChecks
         }
         Require(LevelStatus.Lives > 0 && LevelStatus.Round == LevelStatus.TotalRound && LevelStatus.EnemyBaseList.Count == 0, "Won without surviving and clearing all rounds");
         if (report.mode == "loss-probe") { Finish("Baseline B-route probe unexpectedly won; a real failure/restart was not demonstrated."); return; }
-        if (level.index < 5)
+        if (level.index < Chapter1Progress.ReleasedLevelCount)
         {
             if (!ui.next.gameObject.activeInHierarchy || !ui.next.interactable) return;
             int next = level.index + 1; report.nextButtonTransitions++;
@@ -641,7 +642,7 @@ public static class Chapter1RebuiltPlaythroughChecks
         }
         else
         {
-            Require(!ui.next.gameObject.activeSelf && ui.result.text.Contains("本关胜利") && Chapter1Progress.Completed == 5, "Final chapter UI did not finish/hide next");
+            Require(!ui.next.gameObject.activeSelf && ui.result.text.Contains("本关胜利") && Chapter1Progress.Completed >= level.index, "Final chapter UI did not finish/hide next");
             Detach(); report.stage = "FinalNoLoop"; finalFrame = Time.frameCount;
             Click(ui.next, "final-hidden-next-negative-probe", true); Save();
         }
@@ -663,10 +664,13 @@ public static class Chapter1RebuiltPlaythroughChecks
     {
         Require(Now - requestedAt < LoadTimeout, "Return-to-menu timed out");
         if (SceneManager.GetActiveScene().name != "START" || Time.timeSinceLevelLoad < .08f) return;
-        var menu = Object.FindObjectsByType<Chapter1UI>(FindObjectsSortMode.None).SingleOrDefault(x => x.mainMenu);
+        var menu = Object.FindAnyObjectByType<ChapterSelectMenu>();
         if (menu == null) return;
-        Require(menu.levels.Length == 5 && menu.levels.All(button => button.interactable), "Chapter menu did not display five playable levels");
-        report.returnedToCompletedMenu = true; Record("chapter-menu", menu.status.text); RestorePrefs();
+        var chapter = menu.GetComponentsInChildren<Button>().Single(x => x.name == "Chapter 1");
+        Click(chapter, "open-first-chapter");
+        var stages = menu.GetComponentsInChildren<Button>().Where(x => x.name.StartsWith("Stage 1-")).ToArray();
+        Require(stages.Length == Chapter1Progress.ReleasedLevelCount && stages.All(button => button.interactable), "Chapter menu did not display the four released levels");
+        report.returnedToCompletedMenu = true; Record("chapter-menu", "Four released stages displayed"); RestorePrefs();
         if (report.lossRestartReset) Evaluate();
         else RequestFixture(5, "loss-probe", "natural-loss-probe-direct-fixture");
     }
@@ -684,7 +688,7 @@ public static class Chapter1RebuiltPlaythroughChecks
         report.allFiveWon = report.levels.Count(x => x.mode == "primary" && x.outcome == "Won") == 5;
         var missing = new List<string>();
         if (!report.allFiveWon) missing.Add("At least one candidate level did not actually reach Won");
-        if (report.nextButtonTransitions != 4) missing.Add("The full 1-to-5 chain through winning next buttons was not demonstrated");
+        if (report.nextButtonTransitions != Chapter1Progress.ReleasedLevelCount - 1) missing.Add("The released 1-1 to 1-4 chain through winning next buttons was not demonstrated");
         if (!report.lossRestartReset) missing.Add("No real loss followed by verified reset");
         if (!report.m1OccupiedRefusal || !report.m1MovingRefusal || !report.m1CooldownRefusal) missing.Add("M1 occupied/moving/cooldown refusal evidence incomplete");
         if (!report.m5Occupied || !report.m5Waited || !report.m5DeadlineReleased || !report.m5EarlyReleased || !report.m5Exited) missing.Add("M5 occupancy/wait/absolute deadline/UI early-release/living exit evidence incomplete");
@@ -868,7 +872,7 @@ public static class Chapter1RebuiltPlaythroughChecks
     {
         public int number, expectedSpawns, spawned, startMoney, startLives, endMoney, endLives;
         public string id, investment, outcome = "running";
-        public float preparationObserved, preparationElapsed, startedGameTime, gameSeconds;
+        public float preparationElapsed, startedGameTime, gameSeconds;
         public List<string> spawnIds = new List<string>();
     }
     [Serializable] sealed class TowerConfig { public string slot, kind, special; public int[] costs; public float[] damage; }

@@ -16,7 +16,7 @@ public static class Chapter1VisualChecks
     static void RunScene(int index)
     {
         if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) throw new InvalidOperationException("Visual review requires a graphics device; omit -nographics");
-        EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1_" + index + ".unity");
+        EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Chapter1_" + index + ".unity");
         var table = UnityEngine.Object.FindAnyObjectByType<TabletopLevel>();
         if (table == null) throw new InvalidOperationException("Chapter1 board missing");
         foreach (var old in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) old.enabled = false;

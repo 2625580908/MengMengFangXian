@@ -40,7 +40,19 @@ MonoBehaviour:
       definition: {fileID: 11400000, guid: cffdcf268054a46508eadc7e1f59fc9b, type: 2}
       variant: {fileID: 0}
     initialNodeId: level_1
+  - slotId: shared.crocodile
+    displayName: "出口 · 鳄鱼"
+    tower:
+      definition: {fileID: 11400000, guid: 827e7c9f1c9a14861853145f20854baf, type: 2}
+      variant: {fileID: 0}
+    initialNodeId: level_1
   mechanisms:
   - instanceId: m1
     displayName: "M1 \u5165\u53E3\u7AEF\u70B9\u65CB\u8F6C\u6865"
     definition: {fileID: 11400000, guid: 40921b775da68480ca4b68521ca0479c, type: 2}
+  - instanceId: mech.middle_slide
+    displayName: "中层平移机关"
+    definition: {fileID: 11400000, guid: 0a181fb0a81714112ab8cb881756d3e9, type: 2}
+  - instanceId: mech.lower_slide
+    displayName: "下层平移机关"
+    definition: {fileID: 11400000, guid: 0a181fb0a81714112ab8cb881756d3e9, type: 2}

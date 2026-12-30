@@ -104,9 +104,14 @@ public static class Level4DemoVerification
             if (Time.timeSinceLevelLoad < .5f) return;
             if (report.stage == "menu")
             {
-                var entry = Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
-                    .FirstOrDefault(x => x.name == "Level4 contest demo");
-                if (entry == null) return;
+                var buttons = Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None);
+                var entry = buttons.FirstOrDefault(x => x.name == "Stage 1-2");
+                if (entry == null)
+                {
+                    var chapter = buttons.FirstOrDefault(x => x.name == "Chapter 1" && x.interactable);
+                    if (chapter != null) chapter.onClick.Invoke();
+                    return;
+                }
                 report.menuEntryWorked = entry.interactable;
                 report.stage = "return"; Save(); entry.onClick.Invoke(); return;
             }

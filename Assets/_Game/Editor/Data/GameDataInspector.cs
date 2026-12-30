@@ -54,58 +54,6 @@ namespace CuteDefense.EditorData
         }
     }
 
-    public sealed class GameDataOverview : EditorWindow
-    {
-        LevelDefinition level;
-        Vector2 scroll;
-        [MenuItem("萌萌防线/数据/当前关卡配置总览")]
-        static void OpenCurrent()
-        {
-            var context=UnityEngine.Object.FindAnyObjectByType<LevelContext>();
-            Open(context!=null?context.definition:AssetDatabase.LoadAssetAtPath<LevelDefinition>(Level4DataMigration.LevelPath));
-        }
-        public static void Open(LevelDefinition definition) { var w=GetWindow<GameDataOverview>("关卡配置总览"); w.level=definition; w.Show(); }
-        void Link(string title,UnityEngine.Object asset)
-        {
-            using(new EditorGUILayout.HorizontalScope())
-            {
-                EditorGUILayout.ObjectField(title,asset,typeof(UnityEngine.Object),false);
-                if(GUILayout.Button("定位",GUILayout.Width(45))&&asset!=null) { Selection.activeObject=asset; EditorGUIUtility.PingObject(asset); }
-            }
-        }
-        void OnGUI()
-        {
-            level=(LevelDefinition)EditorGUILayout.ObjectField("关卡入口",level,typeof(LevelDefinition),false);
-            if(level==null) return;
-            scroll=EditorGUILayout.BeginScrollView(scroll);
-            Link("波次",level.waves); Link("塔位与机关",level.deployment); Link("表现",level.presentation); Link("规则",level.rules);
-            EditorGUILayout.HelpBox("以下为制作配置的解析预览。Play 中采用开局快照；公共定义修改影响所有引用者，局部调整请创建变体。",MessageType.Info);
-            try
-            {
-                GameDataValidation.Validate(level);
-                EditorGUILayout.LabelField($"起始金币 {level.startMoney} · 生命 {level.startLives} · 速度倍率 {level.enemySpeedScale}");
-                foreach(var item in level.deployment.towers)
-                {
-                    var tower=new ResolvedTower(item.tower);
-                    EditorGUILayout.Space(); EditorGUILayout.LabelField(item.displayName+" · "+item.slotId,EditorStyles.boldLabel);
-                    Link("基础定义",item.tower.definition); if(item.tower.variant!=null) Link("显式变体",item.tower.variant);
-                    for(int i=1;i<=tower.Count;i++) { var s=tower.Stage(i); EditorGUILayout.LabelField($"{s.node.displayName}：伤害 {s.damage} / 升级金币 {s.node.cost}"+(tower.Kind==AttackKind.Beam?$" / 灼烧 {s.burnDamage}×{s.burnDuration}秒":$" / 间隔 {s.cooldown}秒")); }
-                }
-                var enemies=level.waves.rounds.SelectMany(r=>r.groups).Select(g=>g.enemy).GroupBy(e=>e.Id).Select(g=>g.First());
-                foreach(var enemy in enemies)
-                {
-                    var stats=enemy.Resolve(); EditorGUILayout.Space(); Link(enemy.Name,enemy.variant!=null?(UnityEngine.Object)enemy.variant:enemy.definition);
-                    EditorGUILayout.LabelField($"速度来源：基础 {enemy.definition.stats.speed} → 变体后 {stats.speed} × 本关 {level.enemySpeedScale} = {stats.speed*level.enemySpeedScale}");
-                    EditorGUILayout.LabelField($"生命 {stats.health} / 护甲 {stats.armorRatio:P0} / 击杀金币 {stats.killGold}");
-                }
-                EditorGUILayout.Space();
-                foreach(var r in level.waves.rounds) EditorGUILayout.LabelField($"{r.displayName}：{r.groups.Sum(g=>g.count)} 名敌人 / 清波金币 {r.clearGold}");
-            }
-            catch(Exception e) { EditorGUILayout.HelpBox(e.Message,MessageType.Error); }
-            EditorGUILayout.EndScrollView();
-        }
-    }
-
     // These checks are side-effect free. Invalid data must not silently fall back to legacy values.
     [InitializeOnLoad]
     public static class GameDataPlayGuard

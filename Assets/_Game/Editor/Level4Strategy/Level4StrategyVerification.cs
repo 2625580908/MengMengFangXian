@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 public static class Level4StrategyVerification
 {
     const string Key = "Level4StrategyVerification.Active";
-    const string ScenePath = "Assets/_Game/Scenes/Level_4.unity";
+    const string ScenePath = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
     static string Folder => Path.GetFullPath(Path.Combine(Application.dataPath, "../../SetupEvidence/level4-strategy-redesign-20261104"));
     static Report report;
     static Policy current;

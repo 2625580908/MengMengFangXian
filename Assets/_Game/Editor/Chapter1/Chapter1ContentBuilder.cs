@@ -18,9 +18,9 @@ namespace CuteDefense.EditorChapter1
     public static partial class Chapter1ContentBuilder
     {
         public const string DataRoot = "Assets/_Game/Data/Chapter1";
-        public const string SceneRoot = "Assets/_Game/Scenes/";
+        public const string SceneRoot = "Assets/_Game/Scenes/PlayableLevels/";
         const string SourceScene = SceneRoot + "Level_4.unity";
-        const string StartScene = SceneRoot + "START.unity";
+        const string StartScene = "Assets/_Game/Scenes/START.unity";
         static readonly string[] Titles = { "升级初试", "单群分工", "光束与冻结", "半血收尾", "首领路线" };
         static readonly string[] EnemyNames = { "焰脊兵", "火星小怪", "风鳍小怪", "风梭", "水纹兵", "风冠巨兽" };
         static Font Font => AssetDatabase.LoadAssetAtPath<Font>("Assets/_Game/Art/LegacyImported/UI/站酷仓耳渔阳体-W03.ttf");

@@ -66,7 +66,7 @@ mkdir -p Logs
 | `Builds/Rokid/android-build.json` | 实际 BuildReport 的结果、错误、警告、耗时与输出路径 |
 | `Reports/Level4Easy/` | `RunEasyBalanceActive` 的真实 Editor Play 证据 |
 
-当前场景顺序以 [EditorBuildSettings](../ProjectSettings/EditorBuildSettings.asset) 为准：START、Chapter1_1 至 Chapter1_5、Level_4。添加关卡前先按[关卡制作流程](Level-Authoring.md)评审，不覆盖原型或自行删掉既有场景来满足旧工具的数量检查。
+当前场景顺序以 [EditorBuildSettings](../ProjectSettings/EditorBuildSettings.asset) 为准。`START` 和菜单链接的 `Chapter1_1`、`Level_4`、`Chapter1_3`、`Chapter1_4` 必须启用；旧 `Chapter1_2`、`Chapter1_5` 可单独开启测试。添加关卡前先按[关卡制作流程](Level-Authoring.md)评审。
 
 ## 安装到指定设备
 

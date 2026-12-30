@@ -38,7 +38,7 @@ public static class OpenXRExtensionLifetimeSetup
         foreach (string required in new[] { "ByteDance.PICO.OpenXR.OpenXRExtensions", "UnityEngine.XR.Hands.OpenXR.HandTracking",
             "UnityEngine.XR.OpenXR.Features.Interactions.HandInteractionProfile", "ByteDance.PICO.OpenXR.PassthroughFeature" })
             if (!enabled.Contains(required)) throw new InvalidOperationException("An existing XR capability is missing: " + required);
-        foreach (string path in new[] { "Packages/manifest.json", "Packages/packages-lock.json", "Packages/com.bytedance.pico.xr/Runtime/Android/PxrPlatform.aar", "Assets/_Game/Scenes/Level_4.unity" })
+        foreach (string path in new[] { "Packages/manifest.json", "Packages/packages-lock.json", "Packages/com.bytedance.pico.xr/Runtime/Android/PxrPlatform.aar", "Assets/_Game/Scenes/PlayableLevels/Level_4.unity" })
         {
             string digest;
             using (var sha = SHA256.Create()) digest = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();

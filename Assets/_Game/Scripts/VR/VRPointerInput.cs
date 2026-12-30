@@ -34,6 +34,14 @@ public sealed class VRPointerInput : MonoBehaviour
     private readonly List<NearFarInteractor> _handInteractors = new List<NearFarInteractor>();
     private readonly HashSet<Guid> _processedActions = new HashSet<Guid>();
     private Transform _xrRoot;
+    private CuteDefense.Chapter2.ChapterTwoTabletop _chapterTwoTable;
+    private readonly List<CuteDefense.Chapter2.ChapterTwoTabletop.PinchInput> menuPinches=new();
+    private void ReleaseMenuPinches()
+    {
+        foreach(var p in menuPinches)
+            if(p.source && ReferenceEquals(p.source.uiPressInput.bypass,p))p.source.uiPressInput.bypass=p.previous;
+        menuPinches.Clear();
+    }
     private Camera _xrCamera;
     private XRInteractionManager _xrInteractionManager;
     private XRUIInputModule _xrUiInputModule;
@@ -95,6 +103,7 @@ public sealed class VRPointerInput : MonoBehaviour
 
     private void OnDisable()
     {
+        ReleaseMenuPinches();
         SceneManager.sceneLoaded -= OnSceneLoaded;
 #if PICO_MS_SDK && !UNITY_EDITOR
         UnityEngine.InputSystem.EnhancedTouch.EnhancedTouchSupport.Disable();
@@ -103,6 +112,7 @@ public sealed class VRPointerInput : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        ReleaseMenuPinches();
 #if !PICO_MS_SDK || UNITY_EDITOR
         DiscoverAndRetainXRServices(scene);
 #endif
@@ -187,6 +197,12 @@ public sealed class VRPointerInput : MonoBehaviour
                 foreach (var camera in FindObjectsByType<Camera>(FindObjectsSortMode.None))
                     if (camera != _xrCamera) { camera.enabled = false; var listener = camera.GetComponent<AudioListener>(); if (listener != null) listener.enabled = false; }
             }
+            else if (_xrCamera != null && FindFirstObjectByType<CuteDefense.Chapter2.ChapterTwoLayout>() is { } board)
+            {
+                _chapterTwoTable = board.GetComponent<CuteDefense.Chapter2.ChapterTwoTabletop>();
+                if (!_chapterTwoTable) _chapterTwoTable = board.gameObject.AddComponent<CuteDefense.Chapter2.ChapterTwoTabletop>();
+                _chapterTwoTable.Place(board, _xrRoot, _xrCamera);
+            }
             else { AdoptGameplayCameraPose(scene); AdaptGameplayCanvases(scene); }
             DisableDuplicateEventSystems(scene);
         }
@@ -244,6 +260,7 @@ public sealed class VRPointerInput : MonoBehaviour
         }
 #else
         _processedActions.Clear();
+        bool chapterTwo = SceneManager.GetActiveScene().name.StartsWith("Chapter2_", StringComparison.Ordinal);
 
         for (int i = 0; i < _handInteractors.Count; i++)
         {
@@ -251,6 +268,11 @@ public sealed class VRPointerInput : MonoBehaviour
             if (interactor == null || !interactor.isActiveAndEnabled)
                 continue;
             bool controller = interactor.transform.parent != null && interactor.transform.parent.name.Contains("Controller");
+            if (_chapterTwoTable)
+            {
+                _chapterTwoTable.Input(interactor, controller);
+                continue;
+            }
 
             InputAction action = interactor.selectInput.inputActionReferencePerformed != null
                 ? interactor.selectInput.inputActionReferencePerformed.action
@@ -273,7 +295,10 @@ public sealed class VRPointerInput : MonoBehaviour
                     controller ? interactor.uiPressInput.ReadIsPerformed() : interactor.selectInput.ReadIsPerformed(), hit => WorldClicked?.Invoke(hit));
                 continue;
             }
-            if (action == null || !_processedActions.Add(action.id) || !action.WasPressedThisFrame())
+            bool pressed = chapterTwo
+                ? (controller ? interactor.uiPressInput.ReadWasPerformedThisFrame() : interactor.selectInput.ReadWasPerformedThisFrame())
+                : action != null && _processedActions.Add(action.id) && action.WasPressedThisFrame();
+            if (!pressed)
                 continue;
 
             if (interactor.TryGetCurrentUIRaycastResult(out RaycastResult uiHit) && uiHit.isValid)
@@ -286,7 +311,16 @@ public sealed class VRPointerInput : MonoBehaviour
 #if UNITY_EDITOR || UNITY_STANDALONE
         // Desktop fallback keeps iteration possible without a headset. It uses the
         // default OS cursor and never restores the old oversized hoof texture.
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        if(Mouse.current!=null && _chapterTwoTable && Camera.main && Application.isFocused)
+        {
+            var mouse=Mouse.current;
+            var ray=Camera.main.ScreenPointToRay(mouse.position.ReadValue());
+            float distance=float.PositiveInfinity;
+            if(EventSystem.current && EventSystem.current.IsPointerOverGameObject(mouse.deviceId))
+                distance=0;
+            _chapterTwoTable.MouseAim(ray,distance,mouse.leftButton.wasPressedThisFrame);
+        }
+        else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())
             {
@@ -301,11 +335,21 @@ public sealed class VRPointerInput : MonoBehaviour
 
     private void PublishFirstWorldHit(Ray ray)
     {
+        if (_chapterTwoTable)
+        {
+            bool bridge=_chapterTwoTable.Pick(ray,maxRayDistance,out var hit);
+            var tower=_chapterTwoTable.PickDefense(ray,bridge?hit.distance:maxRayDistance,out var animal);
+            if(tower)_chapterTwoTable.SelectDefense(tower,animal.collider);
+            else if(bridge)
+                _chapterTwoTable.GetComponent<CuteDefense.Chapter2.ChapterTwoLayout>().Toggle(hit.collider.GetComponent<CuteDefense.Chapter2.ChapterTwoTouch>().index);
+            return;
+        }
         RaycastHit[] hits = Physics.RaycastAll(ray, maxRayDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
         if (hits.Length == 0)
             return;
 
         Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        bool chapterTwo = SceneManager.GetActiveScene().name.StartsWith("Chapter2_", StringComparison.Ordinal);
         RaycastHit fallbackHit = default;
         bool hasFallbackHit = false;
         for (int i = 0; i < hits.Length; i++)
@@ -320,6 +364,18 @@ public sealed class VRPointerInput : MonoBehaviour
             }
 
             Transform hitTransform = hits[i].transform;
+            // In the second chapter only route switches are selectable. Large
+            // tower range colliders should not consume a ray meant for a bridge.
+            if (chapterTwo)
+            {
+                if (hitTransform.GetComponentInParent<SwitchPathTrigger>() != null &&
+                    (hits[i].collider.gameObject.layer == LayerMask.NameToLayer("Lu")))
+                {
+                    WorldClicked?.Invoke(hits[i]);
+                    return;
+                }
+                continue;
+            }
             bool isGameplayTarget = hitTransform.GetComponentInParent<TabletopHitProxy>()?.target != null ||
                                     hitTransform.GetComponentInParent<TurretLevel>() != null ||
                                     hitTransform.GetComponentInParent<SwitchPathTrigger>() != null ||
@@ -420,10 +476,20 @@ public sealed class VRPointerInput : MonoBehaviour
             if (hand || controller)
             {
                 _handInteractors.Add(interactors[i]);
+                if(hand && SceneManager.GetActiveScene().name=="START" && !menuPinches.Exists(p=>p.source==interactors[i]))
+                {
+                    var p=new CuteDefense.Chapter2.ChapterTwoTabletop.PinchInput{source=interactors[i],previous=interactors[i].uiPressInput.bypass};
+                    menuPinches.Add(p);interactors[i].uiPressInput.bypass=p;
+                }
                 bool unifiedPointer = TabletopLevel.Instance != null && TabletopLevel.Instance.manipulation != null;
-                // Only LegacyTabletopPointer draws a replacement ray. The manipulation
-                // pointer uses XRI's tracked ray for both world aiming and UI feedback.
+                // Keep the XRI line renderer, but feed it the gameplay pointer's hit.
                 bool useXriVisual = controller || TabletopLevel.Instance == null || unifiedPointer;
+                var pointer = interactors[i].GetComponent<TabletopPointer>();
+                if (unifiedPointer)
+                {
+                    if (pointer == null) pointer = interactors[i].gameObject.AddComponent<TabletopPointer>();
+                    pointer.BindRay(interactors[i]);
+                }
                 CurveInteractionCaster caster = interactors[i].GetComponent<CurveInteractionCaster>();
                 if (caster != null)
                     caster.castDistance = TabletopLevel.Instance != null ? TabletopAim.MaxDistance : maxRayDistance;
@@ -431,13 +497,15 @@ public sealed class VRPointerInput : MonoBehaviour
                     if (visual.GetType().Name == "CurveVisualController" || visual.GetType().Name == "XRInteractorLineVisual")
                     {
                         visual.enabled = useXriVisual;
-                        if (unifiedPointer && visual is CurveVisualController curve)
+                        if (visual is CurveVisualController curve)
                         {
-                            // Towers and mechanisms publish legacy clicks, so XRI calls
-                            // their colliders "empty hits" rather than XR interactables.
-                            curve.extendLineToEmptyHit = true;
-                            curve.lineDynamicsMode = LineDynamicsMode.Traditional;
-                            curve.maxVisualCurveDistance = TabletopAim.MaxDistance;
+                            curve.curveInteractionDataProvider = unifiedPointer ? pointer : interactors[i];
+                            if (unifiedPointer)
+                            {
+                                curve.extendLineToEmptyHit = true;
+                                curve.lineDynamicsMode = LineDynamicsMode.Traditional;
+                                curve.maxVisualCurveDistance = TabletopAim.MaxDistance;
+                            }
                         }
                     }
                 foreach (var oldLine in interactors[i].GetComponentsInChildren<LineRenderer>(true))
@@ -445,7 +513,6 @@ public sealed class VRPointerInput : MonoBehaviour
                     oldLine.enabled = useXriVisual;
                     if (hand) ApplyVstHandRayMaterial(oldLine);
                 }
-                var pointer = interactors[i].GetComponent<TabletopPointer>();
                 if (pointer != null) pointer.ClearVisual();
                 var legacy = interactors[i].GetComponent<LegacyTabletopPointer>();
                 if (legacy != null) legacy.ClearVisual();
@@ -499,8 +566,8 @@ public sealed class VRPointerInput : MonoBehaviour
                 if (visual.GetType().Name == "CurveVisualController" || visual.GetType().Name == "XRInteractorLineVisual")
                 {
                     if (!visual.enabled) throw new InvalidOperationException("Gameplay disabled the tracked hand ray: " + interactor.name);
-                    if (visual is CurveVisualController curve && !curve.extendLineToEmptyHit)
-                        throw new InvalidOperationException("Hand ray cannot extend to legacy world colliders: " + interactor.name);
+                    if (visual is CurveVisualController curve && curve.curveInteractionDataProvider is not TabletopPointer)
+                        throw new InvalidOperationException("Hand ray is not using tabletop hit results: " + interactor.name);
                     visuals++;
                 }
         }

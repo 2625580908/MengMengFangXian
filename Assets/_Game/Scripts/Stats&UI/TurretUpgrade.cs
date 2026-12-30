@@ -46,6 +46,7 @@ public class TurretUpgrade : MonoBehaviour
     private int _curlevel;
     private TurretLevel _turretLevel;
     private CuteDefense.Runtime.TowerSlotBinding configuredSlot;
+    private TabletopTarget outlinedTower;
     private TurretShoot _turretShoot;
     private TurrentAOE _turrentAoe;
     private TurretThrowStone _turretThrowStone;
@@ -239,6 +240,12 @@ public class TurretUpgrade : MonoBehaviour
         SelectTurret(tower != null ? tower.GetComponent<TurretLevel>() : null);
         if (chapterSelection && UI.activeSelf)
         {
+            if (TabletopLevel.Instance?.ChapterBoardControls == true)
+            {
+                if (outlinedTower != null) outlinedTower.Selected = false;
+                outlinedTower = tower.GetComponentInChildren<TabletopTarget>();
+                if (outlinedTower != null) outlinedTower.Selected = true;
+            }
 #if UNITY_EDITOR || UNITY_STANDALONE
             UI.GetComponent<Canvas>().worldCamera = Camera.main;
             var mouseRaycaster = UI.GetComponent<UnityEngine.UI.GraphicRaycaster>();
@@ -372,6 +379,8 @@ public class TurretUpgrade : MonoBehaviour
 
     public void CloseUpgradeMenu()
     {
+        if (outlinedTower != null) outlinedTower.Selected = false;
+        outlinedTower = null;
         UI.SetActive(false);
     }
 }

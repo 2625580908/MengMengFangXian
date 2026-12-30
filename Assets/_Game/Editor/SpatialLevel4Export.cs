@@ -75,7 +75,7 @@ public static class SpatialLevel4Export
 
     public static void Run()
     {
-        const string scenePath = "Assets/_Game/Scenes/Level_4.unity";
+        const string scenePath = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
         var projectRoot = Directory.GetParent(Application.dataPath).FullName;
         var output = Path.Combine(projectRoot, "..", "Spatial Game", "NativeSpatialLevel4", "SourceExport");
         Directory.CreateDirectory(output);

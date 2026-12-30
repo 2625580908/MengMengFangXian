@@ -66,7 +66,7 @@ public static class NativeVfxReferenceCapture
     [System.Serializable] class Anchors { public Anchor[] towers; }
     public static void CaptureAnchors()
     {
-        var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Level_4.unity", OpenSceneMode.Single);
+        var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/PlayableLevels/Level_4.unity", OpenSceneMode.Single);
         var root = scene.GetRootGameObjects().Single(x => x.name == "TabletopRoot");
         var result = new Anchors { towers = root.GetComponentsInChildren<CuteDefense.Runtime.TowerSlotBinding>(true)
             .Where(slot => slot.GetComponentInChildren<TurretShoot>(true) != null).Select(slot => {

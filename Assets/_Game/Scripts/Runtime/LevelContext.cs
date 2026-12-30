@@ -35,7 +35,8 @@ namespace CuteDefense.Runtime
             GameDataValidation.Validate(definition,this);
             rounds.Clear(); rewards.Clear(); spawnPoints.Clear(); towers.Clear(); initialNodes.Clear(); mechanisms.Clear();
             foreach(var point in GetComponentsInChildren<SpawnPointBinding>(true)) spawnPoints.Add(point.spawnPointId,point);
-            foreach(var item in definition.deployment.towers) { towers.Add(item.slotId,new ResolvedTower(item.tower)); initialNodes.Add(item.slotId,item.initialNodeId); }
+            var pricing=TowerUpgradePricing.Load();
+            foreach(var item in definition.deployment.towers) { towers.Add(item.slotId,new ResolvedTower(item.tower,pricing)); initialNodes.Add(item.slotId,item.initialNodeId); }
             foreach(var item in definition.deployment.mechanisms) mechanisms.Add(item.instanceId,new Vector2(item.definition.animationSeconds,item.definition.cooldownSeconds));
             var enemies=new Dictionary<string,ResolvedEnemy>();
             foreach(var round in definition.waves.rounds)

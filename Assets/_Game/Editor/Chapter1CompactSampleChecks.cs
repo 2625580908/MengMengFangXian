@@ -19,7 +19,7 @@ using Object = UnityEngine.Object;
 public static class Chapter1CompactSampleChecks
 {
     const string Active = "CompactSampleChecks.Active", PathKey = Active + ".Path", Progress = "CuteDefense.Chapter1.Completed";
-    const string Scene = "Assets/_Game/Scenes/Chapter1_1.unity", Source = "Assets/_Game/Scenes/Level_4.unity";
+    const string Scene = "Assets/_Game/Scenes/PlayableLevels/Chapter1_1.unity", Source = "Assets/_Game/Scenes/PlayableLevels/Level_4.unity";
     static Report report;
     static Chapter1UI ui;
     static CompactSampleLesson lesson;
@@ -284,7 +284,6 @@ public static class Chapter1CompactSampleChecks
         }
         if (!earlyProbe && prepared == 0)
         {
-            if (manager.PreparationRemaining > 0) return;
             int round = LevelStatus.Round; manager.TrySpawnARound(); Click(ui.startWave, "initial-wrong-B-root-start-probe", true);
             Require(manager.Phase == LevelPhase.Preparing && round == LevelStatus.Round && !manager.CanStartRound, "Old start entry bypassed initialB lesson gate");
             E.startGuard = true; earlyProbe = true;
